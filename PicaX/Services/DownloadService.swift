@@ -515,6 +515,21 @@ final class DownloadService: ObservableObject {
         if defaults.object(forKey: DownloadSettingsKey.showsProgressLiveActivity) == nil {
             defaults.set(true, forKey: DownloadSettingsKey.showsProgressLiveActivity)
         }
+        if defaults.object(forKey: DownloadSettingsKey.liveActivityCompactStyle) == nil {
+            defaults.set(
+                DownloadSettingsKey.defaultLiveActivityCompactStyle,
+                forKey: DownloadSettingsKey.liveActivityCompactStyle
+            )
+        }
+        if defaults.object(forKey: DownloadSettingsKey.liveActivityAccentStyle) == nil {
+            defaults.set(
+                DownloadSettingsKey.defaultLiveActivityAccentStyle,
+                forKey: DownloadSettingsKey.liveActivityAccentStyle
+            )
+        }
+        if defaults.object(forKey: DownloadSettingsKey.liveActivityHidesComicTitle) == nil {
+            defaults.set(false, forKey: DownloadSettingsKey.liveActivityHidesComicTitle)
+        }
         if defaults.object(forKey: DownloadSettingsKey.progressNotificationUpdateIntervalSeconds) == nil {
             defaults.set(
                 DownloadSettingsKey.defaultProgressNotificationUpdateIntervalSeconds,
@@ -641,7 +656,8 @@ final class DownloadService: ObservableObject {
     }
 
     var defaultEnhancementModel: ImageEnhancementModel? {
-        defaults.string(forKey: DownloadSettingsKey.enhancementModel).flatMap(ImageEnhancementModel.init(rawValue:))
+        let name = defaults.string(forKey: DownloadSettingsKey.enhancementModel)
+        return EnhancementModelLibrary.shared.installed.first { $0.rawValue == name }
     }
 
     func enqueue(detail: ComicDetailInfo, chapterIndexes: [Int], downloadsComments: Bool = false,

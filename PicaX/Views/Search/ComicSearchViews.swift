@@ -196,8 +196,14 @@ struct ComicSearchPage: View {
                     ContentUnavailableView {
                         Label("没有找到相关漫画", systemImage: "magnifyingglass")
                     } description: {
-                        Text("试试更短的关键词，或调整搜索范围与筛选条件。")
+                        Text(viewModel.hasMore ? "当前页没有匹配项，可以继续筛选后面的结果。" : "试试更短的关键词，或调整搜索范围与筛选条件。")
                     } actions: {
+                        if viewModel.hasMore {
+                            Button("继续筛选") {
+                                loadMoreTask = Task { await loadMore() }
+                            }
+                            .disabled(viewModel.isLoadingMore)
+                        }
                         Button("调整筛选") {
                             showsAdvancedOptions = true
                         }
@@ -885,7 +891,7 @@ struct ComicTagComicsPage: View {
                 LoadingComicListView(accentColor: tag.platform.accentColor)
             case .loaded(let comics):
                 if comics.isEmpty {
-                    ContentUnavailableView("暂无漫画", systemImage: "tag", description: Text("这个标签没有返回漫画"))
+                    ContentUnavailableView("暂无漫画", systemImage: "tag", description: Text("当前列表为空"))
                 } else {
                     ComicListSection(
                         comics: comics,

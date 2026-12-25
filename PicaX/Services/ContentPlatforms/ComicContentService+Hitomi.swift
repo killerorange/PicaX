@@ -47,7 +47,8 @@ extension ComicContentService {
 
     func loadHitomiDetail(item: ComicListItem) async throws -> ComicDetailInfo {
         let id = try hitomiID(from: item.id)
-        let brief = try await hitomiBrief(id: id)
+        let routes = try await hitomiRoutes()
+        let brief = try await hitomiBrief(id: id, routes: routes)
         let jsURL = try hitomiURL(path: "galleries/\(id).js")
         let script = try await requestString(url: jsURL, headers: hitomiHeaders(referer: hitomiPublicBaseURL))
         guard let start = script.firstIndex(of: "{"), let end = script.lastIndex(of: "}") else {
@@ -93,7 +94,7 @@ extension ComicContentService {
 
         var relatedItems = [ComicListItem]()
         for relatedID in hitomiRelatedIDs(json["related"]).prefix(6) {
-            if let related = try? await hitomiBrief(id: "\(relatedID)") {
+            if let related = try? await hitomiBrief(id: "\(relatedID)", routes: routes) {
                 relatedItems.append(related.item)
             }
         }
@@ -113,40 +114,19 @@ extension ComicContentService {
     }
 
     func searchHitomi(terms: [String], page: Int) async throws -> [ComicListItem] {
-        let terms = terms
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        guard !terms.isEmpty else { return [] }
-
-        let idLists = try await withThrowingTaskGroup(of: (Int, [Int]).self) { group in
-            for (index, term) in terms.enumerated() {
-                group.addTask {
-                    (index, try await hitomiSearchIDs(query: term))
-                }
-            }
-
-            var result = Array(repeating: [Int](), count: terms.count)
-            for try await (index, ids) in group {
-                result[index] = ids
-            }
-            return result
-        }
-
-        let firstIDs = idLists[0]
-        let matchingIDs = idLists.dropFirst().reduce(Set(firstIDs)) { partialResult, ids in
-            partialResult.intersection(ids)
-        }
-        let ids = firstIDs.filter { matchingIDs.contains($0) }
+        let search = HitomiSearch(terms)
+        guard !search.terms.isEmpty else { return [] }
         let pageSize = 24
-        let start = max(0, (page - 1) * pageSize)
-        guard start < ids.count else { return [] }
-        return try await hitomiItems(for: Array(ids.dropFirst(start)), limit: pageSize)
+        let ids = try await hitomiSearchIndex.page(search, number: page, size: pageSize, domain: hitomiDataDomain, service: self)
+        guard !ids.isEmpty else { return [] }
+        return try await hitomiItems(for: ids, limit: pageSize)
     }
 
     func hitomiItems(for ids: [Int], limit: Int) async throws -> [ComicListItem] {
+        let routes = try await hitomiRoutes()
         var items = [ComicListItem]()
         for id in ids.prefix(limit * 2) {
-            if let brief = try? await hitomiBrief(id: "\(id)") {
+            if let brief = try? await hitomiBrief(id: "\(id)", routes: routes) {
                 items.append(brief.item)
             }
             if items.count >= limit {
@@ -159,13 +139,12 @@ extension ComicContentService {
         return items
     }
 
-    func hitomiBrief(id: String) async throws -> HitomiBrief {
+    func hitomiBrief(id: String, routes: HitomiImageRoutes) async throws -> HitomiBrief {
         let url = try hitomiURL(path: "galleryblock/\(id).html")
         let html = try await requestString(url: url, headers: hitomiHeaders(referer: hitomiPublicBaseURL))
         let title = html.firstRegexCapture(#"<h1[^>]*class="[^"]*lillie[^"]*"[^>]*>\s*<a[^>]*>(.*?)</a>"#)?.htmlDecoded ?? id
         let linkPath = html.firstRegexCapture(#"<h1[^>]*class="[^"]*lillie[^"]*"[^>]*>\s*<a[^>]+href="([^"]+)""#) ?? "/galleries/\(id).html"
         let artist = html.firstRegexCapture(#"<div[^>]*class="[^"]*artist-list[^"]*"[^>]*>.*?<a[^>]*>(.*?)</a>"#)?.htmlDecoded ?? "N/A"
-        let coverSource = html.firstRegexCapture(#"<div[^>]*class="[^"]*(?:dj-img1|cg-img1)[^"]*"[^>]*>.*?<source[^>]+data-srcset="([^"]+)""#)
         let tags = hitomiBriefTags(html)
         let language = hitomiTableValue(html, label: "Language")
         let item = ComicListItem(
@@ -173,7 +152,7 @@ extension ComicContentService {
             platform: .hitomi,
             title: title,
             subtitle: artist,
-            coverURLString: hitomiCoverURL(from: coverSource),
+            coverURLString: routes.coverURL(in: html) ?? "",
             tags: tags.map(\.query),
             pageCount: nil,
             likesCount: nil,
@@ -190,16 +169,8 @@ extension ComicContentService {
     }
 
     func hitomiSearchIDs(query: String) async throws -> [Int] {
-        let normalized = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "_", with: " ")
-        guard !normalized.isEmpty else {
-            return try await hitomiIDsFromNozomi(path: "index-all.nozomi", maxIDs: 80)
-        }
-        if normalized.contains(":") {
-            return try await hitomiIDsForNamespacedQuery(normalized)
-        }
-
         let version = try await hitomiIndexVersion()
-        let key = Array(SHA256.hash(data: Data(normalized.utf8)).prefix(4))
+        let key = Array(SHA256.hash(data: Data(query.utf8)).prefix(4))
         let node = try await hitomiIndexNode(field: "galleries", address: 0, version: version)
         guard let dataRange = try await hitomiBSearch(field: "galleries", key: key, node: node, version: version) else {
             return []
@@ -207,31 +178,12 @@ extension ComicContentService {
         return try await hitomiIDsFromIndexData(offset: dataRange.offset, length: dataRange.length, version: version)
     }
 
-    func hitomiIDsForNamespacedQuery(_ query: String) async throws -> [Int] {
-        let parts = query.split(separator: ":", maxSplits: 1).map(String.init)
-        guard parts.count == 2 else { return [] }
-        let namespace = parts[0]
-        let value = parts[1]
-        if namespace == "language" {
-            return try await hitomiIDsFromNozomi(path: "n/index-\(value).nozomi", maxIDs: 120)
-        }
-        let area: String
-        let tag: String
-        if namespace == "female" || namespace == "male" {
-            area = "tag"
-            tag = query
-        } else {
-            area = namespace
-            tag = value
-        }
-        return try await hitomiIDsFromNozomi(path: "n/\(area)/\(tag)-all.nozomi", maxIDs: 120)
-    }
-
-    func hitomiIDsFromNozomi(path: String, maxIDs: Int) async throws -> [Int] {
+    func hitomiIDsFromNozomi(path: String, maxIDs: Int?) async throws -> [Int] {
         let url = try hitomiURL(path: path)
-        let end = max(3, maxIDs * 4 - 1)
-        let data = try await requestData(url: url, headers: hitomiHeaders(referer: hitomiPublicBaseURL).merging(["Range": "bytes=0-\(end)"]) { _, new in new })
-        return hitomiIDs(fromBigEndianData: data)
+        var headers = hitomiHeaders(referer: hitomiPublicBaseURL)
+        if let maxIDs { headers["Range"] = "bytes=0-\(maxIDs * 4 - 1)" }
+        let data = try await requestData(url: url, headers: headers)
+        return await hitomiSearchIndex.decode(data)
     }
 
     func hitomiIndexVersion() async throws -> String {
@@ -334,13 +286,6 @@ extension ComicContentService {
         return 0
     }
 
-    func hitomiIDs(fromBigEndianData data: Data) -> [Int] {
-        let bytes = [UInt8](data)
-        return stride(from: 0, to: bytes.count - (bytes.count % 4), by: 4).compactMap { offset in
-            hitomiInt32BE(bytes, at: offset)
-        }
-    }
-
     func hitomiInt32BE(_ bytes: [UInt8], at offset: Int) -> Int? {
         guard offset >= 0, offset + 4 <= bytes.count else { return nil }
         let value = UInt32(bytes[offset]) << 24 | UInt32(bytes[offset + 1]) << 16 | UInt32(bytes[offset + 2]) << 8 | UInt32(bytes[offset + 3])
@@ -378,25 +323,6 @@ extension ComicContentService {
 
     func hitomiHeaders(referer: String) -> [String: String] {
         webHeaders(referer: referer).merging(["Origin": hitomiPublicBaseURL]) { _, new in new }
-    }
-
-    func hitomiCoverURL(from source: String?) -> String {
-        guard var cover = source?.trimmingCharacters(in: .whitespacesAndNewlines), !cover.isEmpty else {
-            return ""
-        }
-        if cover.hasPrefix("//") {
-            cover = String(cover.dropFirst(2))
-            if let slash = cover.firstIndex(of: "/") {
-                cover = String(cover[slash...])
-            }
-        }
-        if let range = cover.range(of: #"2x.*"#, options: .regularExpression) {
-            cover.removeSubrange(range)
-        }
-        cover = cover.replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "avifbigtn", with: "webpbigtn")
-            .replacingOccurrences(of: ".avif", with: ".webp")
-        return cover.hasPrefix("http") ? cover : "https://atn.\(hitomiDataDomain)\(cover)"
     }
 
     func hitomiTableValue(_ html: String, label: String) -> String {
@@ -482,52 +408,18 @@ extension ComicContentService {
         guard let json = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
             throw ComicContentError.invalidResponse("Hitomi 详情 JSON 无法解析。")
         }
-        let gg = try await hitomiGG(galleryID: id)
+        let routes = try await hitomiRoutes()
         let files = json["files"] as? [[String: Any]] ?? []
-        return files.compactMap { file in
-            guard let hash = file["hash"] as? String, !hash.isEmpty else { return nil }
-            let name = file["name"] as? String ?? "\(hash).webp"
-            let ext = (file.intValue(for: "haswebp") == 1) ? "webp" : (name.components(separatedBy: ".").last ?? "jpg")
-            return hitomiImageURL(hash: hash, ext: ext, gg: gg)
+        return files.compactMap { ($0["hash"] as? String).flatMap(routes.pageURL) }
+    }
+
+    func hitomiRoutes() async throws -> HitomiImageRoutes {
+        let url = try hitomiURL(path: "gg.js?_=\(Int(Date().timeIntervalSince1970))")
+        let script = try await requestString(url: url, headers: hitomiHeaders(referer: hitomiPublicBaseURL + "/"))
+        guard let routes = HitomiImageRoutes(script: script, domain: hitomiDataDomain) else {
+            throw ComicContentError.invalidResponse("无法解析 Hitomi 图片服务器配置。")
         }
-    }
-
-    func hitomiGG(galleryID: String) async throws -> HitomiGGData {
-        let url = try hitomiURL(path: "gg.js?_=1683939645979")
-        let js = try await requestString(url: url, headers: hitomiHeaders(referer: "\(hitomiPublicBaseURL)/reader/\(galleryID).html"))
-        let numbers = js.regexMatches(#"(?<=case )\d+"#)
-        let b = js.firstRegexCapture(#"b: '(\d+)"#) ?? "0"
-        let initialG = js.firstRegexCapture(#"var o = ([0-9]+)"#).flatMap(Int.init) ?? 1
-        return HitomiGGData(numbers: Set(numbers), b: b, initialG: initialG)
-    }
-
-    func hitomiImageURL(hash: String, ext: String, gg: HitomiGGData) -> String {
-        let path = "\(gg.b)/\(hitomiHashSuffix(hash))/\(hash)"
-        let raw = "https://\(hitomiDataDomain)/\(path).\(ext)"
-        return raw.replacingOccurrences(of: "https://", with: "https://\(hitomiSubdomain(from: raw, base: "w", gg: gg)).")
-    }
-
-    func hitomiHashSuffix(_ hash: String) -> String {
-        guard hash.count >= 3 else { return "" }
-        let lastTwoStart = hash.index(hash.endIndex, offsetBy: -3)
-        let pairStart = hash.index(hash.endIndex, offsetBy: -2)
-        let pair = String(hash[pairStart...])
-        let single = String(hash[lastTwoStart])
-        return Int(single + pair, radix: 16).map(String.init) ?? ""
-    }
-
-    func hitomiSubdomain(from url: String, base: String, gg: HitomiGGData) -> String {
-        let pattern = #"/[0-9a-f]{61}([0-9a-f]{2})([0-9a-f])"#
-        guard let match = url.firstRegexCapturePair(pattern),
-              let value = Int(match.1 + match.0, radix: 16) else {
-            return "a"
-        }
-        let bit = gg.numbers.contains("\(value)") ? (~gg.initialG & 1) : gg.initialG
-        let character = bit == 0 ? "a" : "b"
-        if base == "w" {
-            return character == "a" ? "w1" : "w2"
-        }
-        return "\(character)\(base)"
+        return routes
     }
 }
 
@@ -543,10 +435,4 @@ struct HitomiIndexNode {
     let keys: [[UInt8]]
     let data: [(offset: Int, length: Int)]
     let subnodeAddresses: [Int]
-}
-
-struct HitomiGGData {
-    let numbers: Set<String>
-    let b: String
-    let initialG: Int
 }

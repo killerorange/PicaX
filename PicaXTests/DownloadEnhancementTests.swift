@@ -28,7 +28,7 @@ final class DownloadEnhancementTests: XCTestCase {
 
         let enhancer = ReaderImageEnhancer.shared
         var variants = Set<Data>()
-        for model in ImageEnhancementModel.allCases {
+        for model in ImageEnhancementModel.bundled {
             let result = await enhancer.processPage(first, model: model)
             XCTAssertEqual(result, .changed, model.title)
             let copy = EnhancedPageStore.copyURL(for: first, model: model)
@@ -42,8 +42,8 @@ final class DownloadEnhancementTests: XCTestCase {
             XCTAssertEqual(image.height, 80)
             variants.insert(try Data(contentsOf: copy))
         }
-        XCTAssertEqual(variants.count, ImageEnhancementModel.allCases.count)
-        let repeated = await enhancer.processPage(first, model: ImageEnhancementModel.allCases.last)
+        XCTAssertEqual(variants.count, ImageEnhancementModel.bundled.count)
+        let repeated = await enhancer.processPage(first, model: ImageEnhancementModel.bundled.last)
         XCTAssertEqual(repeated, .unchanged)
         let removed = await enhancer.processPage(first, model: nil)
         XCTAssertEqual(removed, .changed)
@@ -51,10 +51,24 @@ final class DownloadEnhancementTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: first), original)
     }
 
+    func testMangaJaNaiUsesBundledModelForColorCovers() async throws {
+        let context = try XCTUnwrap(CGContext(
+            data: nil, width: 64, height: 80, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(red: 0.1, green: 0.4, blue: 0.8, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 64, height: 80))
+        let cover = try XCTUnwrap(context.makeImage())
+        let enhancer = ReaderImageEnhancer.shared
+        let expected = await enhancer.upscale(cover, using: .standard)
+        let result = await enhancer.upscale(cover, using: .mangaJaNai)
+        XCTAssertEqual(try XCTUnwrap(result?.dataProvider?.data) as Data, try XCTUnwrap(expected?.dataProvider?.data) as Data)
+    }
+
     func testDownloadQueuePreservesModelAndReadsOlderTasks() throws {
         let item = ComicListItem(id: "test", platform: .local, title: "测试", subtitle: "", coverURLString: "",
                                  tags: [], pageCount: 1, likesCount: nil, favoriteDate: nil)
-        for option: ImageEnhancementModel? in [nil, .strong] {
+        for option: ImageEnhancementModel? in [nil, .strong, .cuganHigh, .anime6B, .mangaJaNai] {
             let task = ComicDownloadTask(item: item, downloadsComments: false, enhancementModel: option)
             let data = try JSONEncoder().encode(task)
             let restored = try JSONDecoder().decode(ComicDownloadTask.self, from: data)

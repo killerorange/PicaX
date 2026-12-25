@@ -53,7 +53,9 @@ alt="Get it on GitHub" align="center" height="80" /></a>
 - 分类页支持按来源加载分类，并跳转到对应搜索结果。
 - 搜索页支持单平台搜索和多平台聚合搜索。
 - 搜索关键词支持 `/` 合并、`&` 组合和中英文括号嵌套；括号优先，`&` 优先于 `/`。例如 `(A/B)&C` 等价于 `A&C/B&C`，标签本身包含括号或运算符时可使用双引号包住。
-- 支持 PicACG、NHentai、JMComic 等来源的高级排序选项，NHentai 支持语言过滤。
+- 可用 `category:冒险 & 旅行` 在 PicACG 指定分类并搜索关键词。E-Hentai、NHentai 支持带空格的标签值，例如 `artist:"alpha beta" & language:english`。Hitomi 先对词条索引取交集，再分页展示。
+- JMComic 和绅士漫画按空格提交组合词。拷贝漫画以题材或首个关键词查询，其余词条在每页返回的标题、作者和题材中匹配。
+- 支持 PicACG、NHentai、JMComic 等来源的高级排序选项，NHentai 和 E-Hentai 支持语言过滤。
 - 搜索历史可记录关键词、来源、高级选项和断点；搜索工具菜单可保存、命名、置顶常用搜索。
 - 搜索工具菜单提供表达式组合预览和逐平台请求进度，结果分批显示，失败请求可按平台单独重试。
 - 搜索工具菜单可查看多源版本，展示各来源的语言和页数；长按条目可保持独立或指定共同分组，详情页提供其他来源入口。
@@ -70,6 +72,9 @@ alt="Get it on GitHub" align="center" height="80" /></a>
 
 ### 阅读器
 
+- 在阅读或下载设置中选择画质增强模型。内置四款 Waifu2x 模型，可按需下载微量降噪和中度降噪版（每款约 2.2 MB）。iOS 18 及以上、macOS 和 visionOS 还可下载 [Real-CUGAN 2× SE](https://github.com/aiden0rchad/Waifu2x-Mac/blob/bba74ed48a5dce21258c4845325d1f8eaebc4ac1/docs/models.md)（每款约 2.6 MB）。线条清晰的图可选「保留线稿」，压缩噪点明显的图可试「强力降噪」。安装后在本机处理，阅读、下载和批量增强共用模型。
+- iOS 16 及以上、macOS 和 visionOS 可下载 [Real-ESRGAN Anime 6B](https://huggingface.co/ddutchie/archwiz-upscalers)（约 8.3 MB）。适合彩漫和插画，按图块放大 4 倍后缩至 2 倍输出。处理较慢，密集的黑白网点容易被平滑。
+- 同一入口提供 [MangaJaNai V1 1200p](https://github.com/the-database/MangaJaNai)（约 67.2 MB，[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)，仅限非商业使用）。适合带网点的黑白漫画，建议下载时或批量增强。应用在本机将 [ONNX 权重](https://huggingface.co/haesslerian/MangaJaNai_V1_ONNX) 转为半精度，分块放大 4 倍后以 2 倍输出。识别到彩页会自动改用内置 Waifu2x 轻度降噪。
 - 支持竖向连续滚动、竖向分页、左到右分页、右到左分页。
 - 支持章节切换、章节列表 Sheet、阅读列表 Sheet、阅读进度和阅读历史保存。
 - 阅读器工具栏提供页级书签，可保存多个章节位置、页面缩略图和备注；在线与离线阅读共用书签，整本连续阅读支持跨章节跳转。

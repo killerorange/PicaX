@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DownloadSettingsView: View {
+    @ObservedObject private var modelLibrary = EnhancementModelLibrary.shared
     @EnvironmentObject private var downloadService: DownloadService
 
     @AppStorage(DownloadSettingsKey.enhancementModel) private var enhancementModel = ""
@@ -16,6 +17,9 @@ struct DownloadSettingsView: View {
     @AppStorage(DownloadSettingsKey.archiveFileNameTemplate) private var archiveFileNameTemplate = DownloadSettingsKey.defaultArchiveFileNameTemplate
     @AppStorage(DownloadSettingsKey.showsProgressNotifications) private var showsProgressNotifications = true
     @AppStorage(DownloadSettingsKey.showsProgressLiveActivity) private var showsProgressLiveActivity = true
+    @AppStorage(DownloadSettingsKey.liveActivityCompactStyle) private var liveActivityCompactStyle = DownloadSettingsKey.defaultLiveActivityCompactStyle
+    @AppStorage(DownloadSettingsKey.liveActivityAccentStyle) private var liveActivityAccentStyle = DownloadSettingsKey.defaultLiveActivityAccentStyle
+    @AppStorage(DownloadSettingsKey.liveActivityHidesComicTitle) private var liveActivityHidesComicTitle = false
     @AppStorage(DownloadSettingsKey.progressNotificationUpdateIntervalSeconds) private var progressNotificationUpdateIntervalSeconds = DownloadSettingsKey.defaultProgressNotificationUpdateIntervalSeconds
 
     var body: some View {
@@ -31,8 +35,9 @@ struct DownloadSettingsView: View {
 
             Section {
                 downloadEnhancementPicker(selection: $enhancementModel)
+                enhancementModelDownloads(modelLibrary)
             } header: {
-                Text("画质增强（Waifu2x）")
+                Text("画质增强")
             } footer: {
                 Text("为新下载的页面额外保存 2 倍增强副本，阅读和导出时优先使用。处理会增加下载时间、耗电和存储占用。动图、超大图片和处理失败的页面保留原图。")
             }
@@ -61,13 +66,29 @@ struct DownloadSettingsView: View {
 
                 if #available(iOS 16.1, *) {
                     Toggle("灵动岛下载进度", isOn: $showsProgressLiveActivity)
+
+                    if showsProgressLiveActivity {
+                        Picker("灵动岛紧凑显示", selection: $liveActivityCompactStyle) {
+                            ForEach(DownloadLiveActivityCompactStyle.allCases) { style in
+                                Text(style.title).tag(style.rawValue)
+                            }
+                        }
+
+                        Picker("灵动岛主题色", selection: $liveActivityAccentStyle) {
+                            ForEach(DownloadLiveActivityAccentStyle.allCases) { style in
+                                Text(style.title).tag(style.rawValue)
+                            }
+                        }
+
+                        Toggle("灵动岛隐藏漫画标题", isOn: $liveActivityHidesComicTitle)
+                    }
                 } else {
                     LabeledContent("灵动岛下载进度", value: "需要 iOS 16.1")
                 }
             } header: {
                 Text("进度显示")
             } footer: {
-                Text("常驻通知会按设定间隔合并更新队列进度；灵动岛开关会启用实时活动，支持的 iPhone 会在灵动岛显示。")
+                Text("常驻通知会按设定间隔合并更新队列进度；实时活动会在灵动岛和锁屏显示下载进度，开启隐藏漫画标题后将仅显示通用下载状态。")
             }
             #endif
 
@@ -171,6 +192,15 @@ struct DownloadSettingsView: View {
             downloadService.refreshProgressPresentation()
         }
         .picaxOnChange(of: showsProgressLiveActivity) { _, _ in
+            downloadService.refreshProgressPresentation()
+        }
+        .picaxOnChange(of: liveActivityCompactStyle) { _, _ in
+            downloadService.refreshProgressPresentation()
+        }
+        .picaxOnChange(of: liveActivityAccentStyle) { _, _ in
+            downloadService.refreshProgressPresentation()
+        }
+        .picaxOnChange(of: liveActivityHidesComicTitle) { _, _ in
             downloadService.refreshProgressPresentation()
         }
         .picaxOnChange(of: progressNotificationUpdateIntervalSeconds) { _, _ in
