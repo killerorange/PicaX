@@ -55,7 +55,7 @@ jobs:
     name: Build unsigned artifacts
     needs: select_run
     if: needs.select_run.outputs.should_build == 'true'
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 90
     permissions:
       contents: read
