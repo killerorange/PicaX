@@ -17,7 +17,7 @@ struct AgeRequirementView: View {
                         .font(.title.bold())
                         .padding(.top, 24)
 
-                    Text("PicaX 仅面向已满 18 周岁的用户。应用可能展示来自第三方平台的成人题材内容。")
+                    Text("Zest 仅面向已满 18 周岁的用户。应用可能展示来自第三方平台的成人题材内容。")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .lineSpacing(4)
@@ -41,7 +41,7 @@ struct AgeRequirementView: View {
         .alert("无法继续", isPresented: $showsUnderageMessage) {
             Button("知道了", role: .cancel) {}
         } message: {
-            Text("PicaX 仅向已满 18 周岁的用户开放。请关闭应用，并在满足年龄要求后再使用。")
+            Text("Zest 仅向已满 18 周岁的用户开放。请关闭应用，并在满足年龄要求后再使用。")
         }
     }
 
