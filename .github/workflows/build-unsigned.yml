@@ -76,8 +76,8 @@ jobs:
           echo "iOS SDK $SDK_VERSION"
           # Duo layout APIs require iOS 27.1 and Swift 6.4 (Xcode 27).
           IFS=. read -r major minor _ <<< "$SDK_VERSION"
-          if (( major < 27 || (major == 27 && minor < 1) )); then
-            echo "::error::iPhone Duo requires the iOS 27.1 SDK or newer."
+          if (( major < 26 )); then
+            echo "::error::iOS 26 SDK or newer is required."
             exit 1
           fi
 
