@@ -58,7 +58,7 @@ struct AboutSettingsView: View {
             }
 
             Section("开源") {
-                Link(destination: URL(string: "https://github.com/killerorange/PicaX")!) {
+                Link(destination: URL(string: "https://github.com/killerorange/Zest")!) {
                     Label("我的 Fork", systemImage: "chevron.left.forwardslash.chevron.right")
                 }
             }
