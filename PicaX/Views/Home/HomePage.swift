@@ -27,6 +27,12 @@ struct HomePage: View {
     @AppStorage(AppBehaviorSettingsKey.checksClipboardForComicLinks) private var checksClipboardForComicLinks = false
     @AppStorage(AppBehaviorSettingsKey.checksClipboardOnlyOnLaunch) private var checksClipboardOnlyOnLaunch = false
 
+    private var visibleLoggedInAccounts: [PlatformAccount] {
+        platformAccounts.loggedInAccounts.filter {
+            ComicPlatform.visiblePlatforms.contains($0.platform)
+        }
+    }
+
     private let contentService = ComicContentService()
     @State private var downloadedReaderRequest: DownloadedComicReaderRequest?
     @State private var downloadedSearchRequest: DownloadedComicSearchRequest?
@@ -272,7 +278,7 @@ struct HomePage: View {
             }
 
         case .comicSources:
-            if showsAccountManagementEntry || !platformAccounts.loggedInAccounts.isEmpty {
+            if showsAccountManagementEntry || !visibleLoggedInAccounts.isEmpty {
                 Section("漫画源") {
                     if showsAccountManagementEntry {
                         NavigationLink {
@@ -287,7 +293,7 @@ struct HomePage: View {
                         }
                     }
 
-                    ForEach(platformAccounts.loggedInAccounts) { account in
+                    ForEach(visibleLoggedInAccounts) { account in
                         NavigationLink {
                             HomeComicSourceFeaturePage(platform: account.platform, service: contentService)
                                 .picaxHidesTabBar()
@@ -302,11 +308,7 @@ struct HomePage: View {
             }
 
         case .tools:
-            HomeToolsSection(
-                service: contentService,
-                requestInput: presentToolInputDialog,
-                showError: { toolErrorMessage = $0 }
-            )
+            EmptyView()
         }
     }
 
