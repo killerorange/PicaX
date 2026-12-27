@@ -23,12 +23,12 @@ struct FavoritesPage: View {
             }
 
             Section("平台收藏") {
-                if platformAccounts.loggedInAccounts.isEmpty {
+                if platformAccounts.loggedInAccounts.filter({ ComicPlatform.visiblePlatforms.contains($0.platform) }).isEmpty {
                     ContentUnavailableView("暂无已登录平台", systemImage: "person.crop.circle.badge.exclamationmark", description: Text("登录平台账号后会在这里显示对应收藏"))
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                 } else {
-                    ForEach(platformAccounts.loggedInAccounts.filter { service.supportsPlatformFavorite(platform: $0.platform) }) { account in
+                    ForEach(platformAccounts.loggedInAccounts.filter { ComicPlatform.visiblePlatforms.contains($0.platform) && service.supportsPlatformFavorite(platform: $0.platform) }) { account in
                         NavigationLink {
                             if service.supportsPlatformFavoriteFolders(platform: account.platform) {
                                 FavoritePlatformFoldersPage(account: account, service: service)
