@@ -50,7 +50,7 @@ struct BackupImportPreview: Identifiable {
     let data: Data
     let sourceTitle: String
 
-    init(backup: PicaXBackup, data: Data, sourceTitle: String = "PicaX 备份") {
+    init(backup: PicaXBackup, data: Data, sourceTitle: String = "Zest 备份") {
         self.backup = backup
         self.data = data
         self.sourceTitle = sourceTitle
@@ -1516,7 +1516,7 @@ nonisolated enum BackupArchiveError: LocalizedError {
         case .invalidArchive:
             "备份文件已损坏。"
         case .missingManifest:
-            "这不是可导入的 PicaX 备份。"
+            "这不是可导入的 Zest 备份。"
         case .unsupportedVersion(let version):
             "不支持此备份格式版本（\(version)）。"
         case .unsupportedCompression:
