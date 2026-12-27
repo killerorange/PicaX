@@ -13,6 +13,10 @@ enum ComicPlatform: String, CaseIterable, Codable, Identifiable, Sendable {
 
     nonisolated static var onlinePlatforms: [ComicPlatform] { allCases.filter { $0 != .local } }
 
+    /// Platforms shown in the UI. Data-layer code keeps using onlinePlatforms
+    /// so existing accounts, favorites, downloads and backups stay readable.
+    nonisolated static var visiblePlatforms: [ComicPlatform] { [.picacg, .jmComic, .htManga] }
+
     nonisolated var id: String { rawValue }
 
     nonisolated init(from decoder: Decoder) throws {
