@@ -21,7 +21,7 @@ struct ReleaseNotesView: View {
                         .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
 
-                    Text("PicaX \(displayVersion)")
+                    Text("Zest \(displayVersion)")
                         .font(.title2.bold())
 
                     Text("当前版本更新日志")
@@ -49,7 +49,7 @@ struct ReleaseNotesView: View {
                 Text("更新内容")
             } footer: {
                 if let previousVersion = releaseNotes?.displayPreviousVersion {
-                    Text("版本范围：PicaX \(previousVersion) 至 PicaX \(displayVersion)")
+                    Text("版本范围：Zest \(previousVersion) 至 Zest \(displayVersion)")
                 }
             }
         }
