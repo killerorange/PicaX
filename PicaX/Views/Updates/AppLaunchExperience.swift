@@ -38,16 +38,16 @@ private struct AppLaunchExperienceModifier: ViewModifier {
                 ReleaseNotesSheet(releaseNotes: notes)
             }
             .confirmationDialog(
-                "喜欢 PicaX 吗？",
+                "喜欢 Zest 吗？",
                 isPresented: $showsRecommendationDialog,
                 titleVisibility: .visible
             ) {
-                Button("分享 PicaX") {
+                Button("分享 Zest") {
                     shareApplication()
                 }
                 Button("还是算了") {}
             } message: {
-                Text("如果 PicaX 对你有帮助，欢迎把它推荐给更多人。你的分享会帮助项目被更多用户发现。")
+                Text("如果 Zest 对你有帮助，欢迎把它推荐给更多人。你的分享会帮助项目被更多用户发现。")
             }
             .onChange(of: showsRecommendationDialog) { isPresented in
                 guard !isPresented else { return }
@@ -78,7 +78,7 @@ private struct AppLaunchExperienceModifier: ViewModifier {
             }) {
                 ApplicationRecommendationShareSheet(
                     activityItems: [
-                        "我正在使用 PicaX，推荐你也试试！",
+                        "我正在使用 Zest，推荐你也试试！",
                         AppUpdateService.repositoryURL
                     ]
                 )
