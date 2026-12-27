@@ -84,7 +84,7 @@ private struct OnboardingPage: Identifiable {
         OnboardingPage(
             icon: "sparkles",
             imageName: "AppLogo",
-            title: "PicaX",
+            title: "Zest",
             subtitle: "把阅读、收藏和发现放在一个更顺手的阅读入口里。",
             features: [
                 OnboardingFeature(
