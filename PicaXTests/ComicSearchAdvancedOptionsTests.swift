@@ -43,12 +43,12 @@ final class ComicSearchAdvancedOptionsTests: XCTestCase {
         )
         let record = SearchHistoryRecord(
             keyword: "fantasy/cat",
-            target: .aggregate([.picacg, .nhentai, .eHentai]),
+            target: .aggregate([.picacg, .jmComic, .htManga]),
             advancedOptions: options,
             breakpoint: ComicSearchBreakpoint(
                 requests: [
                     ComicSearchBreakpoint.Request(keyword: "fantasy", platform: .picacg, nextPage: 3),
-                    ComicSearchBreakpoint.Request(keyword: "cat", platform: .nhentai, nextPage: 2)
+                    ComicSearchBreakpoint.Request(keyword: "cat", platform: .jmComic, nextPage: 2)
                 ]
             ),
             searchedAt: Date(timeIntervalSince1970: 1_000)
