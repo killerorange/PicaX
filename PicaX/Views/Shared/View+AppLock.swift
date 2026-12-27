@@ -128,7 +128,7 @@ private struct AppLockScreen: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "lock.fill").font(.largeTitle).accessibilityHidden(true)
-            Text("PicaX 已锁定").font(.title2.bold())
+            Text("Zest 已锁定").font(.title2.bold())
             if !lock.isObscured {
                 if lock.isAuthenticating {
                     ProgressView("正在验证身份")
@@ -185,7 +185,7 @@ private struct MacOSAppLockOverlay: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            Text("PicaX 已锁定")
+            Text("Zest 已锁定")
                 .font(.title2.bold())
 
             if !lock.isObscured {
