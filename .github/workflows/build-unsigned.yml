@@ -117,6 +117,7 @@ jobs:
         env:
           RELEASE_NOTES_CURRENT_REF: ${{ github.sha }}
           RELEASE_NOTES_PREVIOUS_REF: ${{ steps.release_range.outputs.previous_tag }}
+          IOS_ONLY: "1"
         run: bash build_all_unsigned.sh
 
       - name: Upload iOS unsigned IPA
@@ -127,30 +128,6 @@ jobs:
             build/PicaX-unsigned.ipa
             build/ReleaseNotes.json
             build/ReleaseNotes.md
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload iOS with Watch unsigned IPA
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: PicaX-iOS-with-Watch-unsigned-${{ github.run_number }}
-          path: build/PicaX-with-watch-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload Watch unsigned ZIP
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: PicaX-WatchApp-unsigned-${{ github.run_number }}
-          path: build/PicaX-WatchApp-unsigned.zip
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload macOS unsigned DMG
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: PicaX-macOS-unsigned-${{ github.run_number }}
-          path: build/PicaX.dmg
           if-no-files-found: error
           retention-days: 14
 
