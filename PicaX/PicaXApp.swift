@@ -1,6 +1,6 @@
 //
-//  PicaXApp.swift
-//  PicaX
+//  ZestApp.swift
+//  Zest
 //
 //  Created by 洛汐聚合体 on 2026/6/26.
 //
@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct PicaXApp: App {
+struct ZestApp: App {
     private let appDataMigrationCoordinator = AppDataMigrationCoordinator()
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var appSettings: AppSettings
@@ -50,7 +50,7 @@ struct PicaXApp: App {
 
     var body: some Scene {
         #if os(macOS)
-        WindowGroup("PicaX") {
+        WindowGroup("Zest") {
             rootContent
         }
         .defaultSize(width: 1180, height: 780)
