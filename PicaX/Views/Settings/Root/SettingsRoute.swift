@@ -70,7 +70,7 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
         case .network:
             "网络与代理"
         case .about:
-            "关于 PicaX"
+            "关于 Zest"
         }
     }
 
