@@ -11,7 +11,7 @@ struct PlatformAccountsSettingsView: View {
     var body: some View {
         List {
             Section("平台") {
-                ForEach(ComicPlatform.onlinePlatforms) { platform in
+                ForEach(ComicPlatform.visiblePlatforms) { platform in
                     if platform == .copyManga {
                         NavigationLink {
                             HomeComicSourceFeaturePage(platform: platform, service: ComicContentService(), showsAccountSection: false)
