@@ -11,7 +11,7 @@ struct CategoriesPage: View {
         PicaxGroupedList {
             Section {
                 Picker("平台", selection: $selectedPlatform) {
-                    ForEach(ComicPlatform.onlinePlatforms) { platform in
+                    ForEach(ComicPlatform.visiblePlatforms) { platform in
                         Label(platform.title, systemImage: platform.systemImage)
                             .tag(platform)
                     }
@@ -84,7 +84,7 @@ struct CategoriesPage: View {
         .onAppear {
             guard !didInitializePlatform else { return }
             if let saved = ComicPlatform(rawValue: lastSelectedPlatformID),
-               ComicPlatform.onlinePlatforms.contains(saved) {
+               ComicPlatform.visiblePlatforms.contains(saved) {
                 selectedPlatform = saved
             }
             didInitializePlatform = true
