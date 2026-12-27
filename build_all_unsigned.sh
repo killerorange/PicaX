@@ -161,6 +161,12 @@ fi
 echo "✅ 已生成：$IOS_IPA"
 ls -lh "$IOS_IPA"
 
+if [ "${IOS_ONLY:-0}" = "1" ]; then
+  echo "🎉 iOS-only build complete"
+  ls -lh "$IOS_IPA" "$RELEASE_NOTES_PATH" "$RELEASE_NOTES_MARKDOWN_PATH"
+  exit 0
+fi
+
 echo "========== 生成 2：包含 Watch App 的未签名 IPA =========="
 
 mkdir -p "$BUILD/Payload-WithWatch/Payload/$APP_NAME.app"
