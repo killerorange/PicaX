@@ -5,7 +5,7 @@ struct AboutSettingsView: View {
 
     private var displayName: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? "PicaX"
+            ?? "Zest"
     }
 
     private var appVersion: String {
@@ -36,7 +36,7 @@ struct AboutSettingsView: View {
 
                         Spacer()
 
-                        Text("PicaX \(appVersion)")
+                        Text("Zest \(appVersion)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -64,7 +64,7 @@ struct AboutSettingsView: View {
             }
 
         }
-        .navigationTitle("关于 PicaX")
+        .navigationTitle("关于 Zest")
         .picaxHidesTabBar()
     }
 
