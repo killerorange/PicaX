@@ -844,7 +844,7 @@ private struct DownloadAdvancedFilterSheet: View {
                 Section("平台") {
                     Picker("平台", selection: $selectedPlatform) {
                         Text("全部").tag(nil as ComicPlatform?)
-                        ForEach(ComicPlatform.allCases) { platform in
+                        ForEach(ComicPlatform.visiblePlatforms + [.local]) { platform in
                             Text(platform.title)
                                 .tag(platform as ComicPlatform?)
                         }
