@@ -11,7 +11,7 @@ struct BackupSettingsView: View {
     @State private var isImporting = false
     @State private var exportDocument = PicaXBackupDocument()
     @State private var exportTemporaryFileURL: URL?
-    @State private var exportFileName = "PicaX-Backup"
+    @State private var exportFileName = "Zest-Backup"
     @State private var showsExporter = false
     @State private var showsImporter = false
     @State private var activeImportSource = BackupImportSource.picax
