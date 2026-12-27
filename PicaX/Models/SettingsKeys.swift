@@ -59,7 +59,7 @@ enum HomeSectionKind: String, CaseIterable, Identifiable {
         }
     }
 
-    static let defaultOrder: [HomeSectionKind] = [.history, .readLater, .followUpdates, .readingDuration, .downloads, .comicSources, .tools]
+    static let defaultOrder: [HomeSectionKind] = [.history, .readLater, .followUpdates, .readingDuration, .downloads, .comicSources]
 
     static var defaultRawValue: String {
         rawValue(for: defaultOrder)
@@ -74,7 +74,7 @@ enum HomeSectionKind: String, CaseIterable, Identifiable {
         var result = rawValue
             .split(separator: ",")
             .compactMap { HomeSectionKind(rawValue: String($0)) }
-            .filter { seen.insert($0).inserted }
+            .filter { $0 != .tools && seen.insert($0).inserted }
 
         for section in defaultOrder where !seen.contains(section) {
             result.append(section)
