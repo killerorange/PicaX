@@ -6,7 +6,7 @@ enum ComicSearchTarget: Hashable, Identifiable, Sendable {
     case platform(ComicPlatform)
 
     static var defaultAggregate: ComicSearchTarget {
-        .aggregate(ComicPlatform.onlinePlatforms)
+        .aggregate(ComicPlatform.visiblePlatforms)
     }
 
     var id: String {
@@ -22,7 +22,7 @@ enum ComicSearchTarget: Hashable, Identifiable, Sendable {
         switch self {
         case .aggregate(let platforms):
             let normalized = Self.normalizedPlatforms(platforms)
-            if normalized.count == ComicPlatform.onlinePlatforms.count {
+            if normalized.count == ComicPlatform.visiblePlatforms.count {
                 return "多平台聚合"
             }
             return "\(normalized.count) 个平台聚合"
@@ -74,8 +74,8 @@ enum ComicSearchTarget: Hashable, Identifiable, Sendable {
 
     private static func normalizedPlatforms(_ platforms: [ComicPlatform]) -> [ComicPlatform] {
         let selected = Set(platforms)
-        let normalized = ComicPlatform.onlinePlatforms.filter { selected.contains($0) }
-        return normalized.isEmpty ? ComicPlatform.onlinePlatforms : normalized
+        let normalized = ComicPlatform.visiblePlatforms.filter { selected.contains($0) }
+        return normalized.isEmpty ? ComicPlatform.visiblePlatforms : normalized
     }
 
     static func configuredDefault(defaults: UserDefaults = .standard) -> ComicSearchTarget {
@@ -83,18 +83,19 @@ enum ComicSearchTarget: Hashable, Identifiable, Sendable {
         switch mode {
         case .platform:
             let platformID = defaults.string(forKey: SearchSettingsKey.defaultPlatform) ?? ComicPlatform.picacg.rawValue
-            return .platform(ComicPlatform(rawValue: platformID) ?? .picacg)
+            let platform = ComicPlatform(rawValue: platformID) ?? .picacg
+            return .platform(ComicPlatform.visiblePlatforms.contains(platform) ? platform : .picacg)
         case .aggregate:
             let platformIDs = defaults.string(forKey: SearchSettingsKey.defaultAggregatePlatforms) ?? Self.defaultAggregatePlatformIDs
             let platforms = platformIDs
                 .split(separator: ",")
                 .compactMap { ComicPlatform(rawValue: String($0)) }
-            return .aggregate(platforms)
+            return .aggregate(normalizedPlatforms(platforms))
         }
     }
 
     private static var defaultAggregatePlatformIDs: String {
-        ComicPlatform.onlinePlatforms.map(\.rawValue).joined(separator: ",")
+        ComicPlatform.visiblePlatforms.map(\.rawValue).joined(separator: ",")
     }
 }
 
@@ -106,7 +107,7 @@ struct ComicSearchPage: View {
     @AppStorage(SearchSettingsKey.suggestionSelectionBehavior) private var suggestionSelectionBehavior = SearchSuggestionSelectionBehavior.fill.rawValue
     @AppStorage(SearchSettingsKey.defaultTargetMode) private var defaultTargetMode = SearchDefaultTargetMode.platform.rawValue
     @AppStorage(SearchSettingsKey.defaultPlatform) private var defaultSearchPlatformID = ComicPlatform.picacg.rawValue
-    @AppStorage(SearchSettingsKey.defaultAggregatePlatforms) private var defaultAggregatePlatformIDs = ComicPlatform.onlinePlatforms.map(\.rawValue).joined(separator: ",")
+    @AppStorage(SearchSettingsKey.defaultAggregatePlatforms) private var defaultAggregatePlatformIDs = ComicPlatform.visiblePlatforms.map(\.rawValue).joined(separator: ",")
     let service: ComicContentService
     private let usesConfiguredDefaultTarget: Bool
     private let recordsInitialSearchInHistory: Bool
@@ -114,7 +115,7 @@ struct ComicSearchPage: View {
     @StateObject private var viewModel: ComicSearchViewModel
     @State private var query: String
     @State private var selectedSearchTarget: ComicSearchTarget
-    @State private var aggregatePlatforms = Set(ComicPlatform.onlinePlatforms)
+    @State private var aggregatePlatforms = Set(ComicPlatform.visiblePlatforms)
     @State private var searchOptions = ComicSearchAdvancedOptions()
     @State private var showsAdvancedOptions = false
     @State private var showsSavedSearches = false
@@ -524,7 +525,7 @@ struct ComicSearchPage: View {
     }
 
     private var searchAccounts: [ComicPlatform: PlatformAccount] {
-        Dictionary(uniqueKeysWithValues: ComicPlatform.onlinePlatforms.compactMap { platform in
+        Dictionary(uniqueKeysWithValues: ComicPlatform.visiblePlatforms.compactMap { platform in
             platformAccounts.account(for: platform).map { (platform, $0) }
         })
     }
@@ -536,13 +537,18 @@ struct ComicSearchPage: View {
     private var configuredDefaultSearchTarget: ComicSearchTarget {
         switch SearchDefaultTargetMode(rawValue: defaultTargetMode) ?? .platform {
         case .platform:
-            .platform(ComicPlatform(rawValue: defaultSearchPlatformID) ?? .picacg)
+            .platform({
+                let platform = ComicPlatform(rawValue: defaultSearchPlatformID) ?? .picacg
+                return ComicPlatform.visiblePlatforms.contains(platform) ? platform : .picacg
+            }())
         case .aggregate:
-            .aggregate(
-                defaultAggregatePlatformIDs
+            .aggregate({
+                let platforms = defaultAggregatePlatformIDs
                     .split(separator: ",")
                     .compactMap { ComicPlatform(rawValue: String($0)) }
-            )
+                    .filter { ComicPlatform.visiblePlatforms.contains($0) }
+                return platforms.isEmpty ? ComicPlatform.visiblePlatforms : platforms
+            }())
         }
     }
 
@@ -566,7 +572,7 @@ struct ComicSearchPage: View {
         }
 
         aggregatePlatforms = nextPlatforms
-        selectedSearchTarget = .aggregate(ComicPlatform.onlinePlatforms.filter { nextPlatforms.contains($0) })
+        selectedSearchTarget = .aggregate(ComicPlatform.visiblePlatforms.filter { nextPlatforms.contains($0) })
     }
 
     private func selectHistory(_ record: SearchHistoryRecord) {
