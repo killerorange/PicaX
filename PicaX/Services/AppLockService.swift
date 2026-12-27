@@ -63,14 +63,14 @@ final class AppLockService: ObservableObject {
 
     func unlock() async {
         guard isLocked, phase == .active else { return }
-        if await authenticate(reason: "解锁 PicaX 以查看内容"), phase != .background {
+        if await authenticate(reason: "解锁 Zest 以查看内容"), phase != .background {
             isLocked = false
         }
     }
 
     func setEnabled(_ enabled: Bool) async {
         guard enabled != isEnabled else { return }
-        guard await authenticate(reason: enabled ? "验证身份以启用 PicaX 应用锁" : "验证身份以关闭 PicaX 应用锁") else { return }
+        guard await authenticate(reason: enabled ? "验证身份以启用 Zest 应用锁" : "验证身份以关闭 Zest 应用锁") else { return }
         UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
         isEnabled = enabled
         isLocked = false
