@@ -238,17 +238,12 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.2
         with:
-          name: PicaX ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
-          body_path: release-metadata/release_body.md
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
           files: |
             release-assets/PicaX-unsigned.ipa
-            release-assets/PicaX-with-watch-unsigned.ipa
-            release-assets/PicaX-WatchApp-unsigned.zip
-            release-assets/PicaX.dmg
 
   update_app_source:
     name: Update LiveContainer source
