@@ -17,12 +17,12 @@
         {
           "version": "1.4.3",
           "buildNumber": "2612251",
-          "date": "2026-12-25T12:01:32Z",
+          "date": "2026-12-27T09:30:46Z",
           "localizedDescription": "- 增加了阅读和下载设置的「下载增强模型」入口\n- 增加了 Waifu2x 新增微量降噪和中度降噪模型，iOS 18 及以上还可下载 Real-CUGAN 模型\n- 增加了可选择性下载的 Real-ESRGAN Anime 6B、 MangaJaNai（仅限非商业使用）增强模型\n- 增加了点击哔咔分类可直接浏览该分类下的漫画能力\n- 修复了带空格或特殊符号的标签在组合搜索时解析错误，以及 Hitomi 多词条搜索遗漏较早作品的问题\n- 调整了各平台的登录入口，E-Hentai、NHentai 和绅士漫画提供网页登录，JMComic 和 Hitomi 仍可单独导入 Cookie\n- 修复了 Hitomi 封面和漫画正文图片无法显示的问题\n- 修复了 E-Hentai 收藏夹无法显示自定义名称的问题，并在名称下方显示收藏数量\n- 优化了多平台多词条搜索，支持用全角「＆」组合词条、用「／」合并结果，哔咔还可用「category:冒险 & 旅行」在指定分类内搜索\n- 重构了灵动岛通知的样式",
-          "downloadURL": "https://github.com/youshen2/PicaX/releases/download/v1.4.3/PicaX-unsigned.ipa",
-          "size": 27536733,
+          "downloadURL": "https://github.com/killerorange/Zest/releases/download/v1.4.3/PicaX-unsigned.ipa",
+          "size": 24390368,
           "minOSVersion": "15.2",
-          "sha256": "242df33d6763a0ee3ca6c84a6882fde86a09dee14a2d743edfe11d72bde635e9"
+          "sha256": "a7a2d5d4f63b019830280b747ea96e62f730d8fd2cf0ae9f22aca9c7e5847ced"
         }
       ]
     }
