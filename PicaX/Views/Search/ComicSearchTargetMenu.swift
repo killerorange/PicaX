@@ -24,7 +24,7 @@ struct ComicSearchTargetMenu: View, Equatable {
                     }
                 }
 
-                ForEach(ComicPlatform.onlinePlatforms) { platform in
+                ForEach(ComicPlatform.visiblePlatforms) { platform in
                     Button {
                         onToggleAggregatePlatform(platform)
                     } label: {
@@ -39,7 +39,7 @@ struct ComicSearchTargetMenu: View, Equatable {
             Divider()
 
             Section("单平台") {
-                ForEach(ComicPlatform.onlinePlatforms) { platform in
+                ForEach(ComicPlatform.visiblePlatforms) { platform in
                     let target = ComicSearchTarget.platform(platform)
                     Button {
                         onSelectTarget(target)
@@ -70,6 +70,6 @@ struct ComicSearchTargetMenu: View, Equatable {
     }
 
     private var aggregateSearchTarget: ComicSearchTarget {
-        .aggregate(ComicPlatform.onlinePlatforms.filter { aggregatePlatforms.contains($0) })
+        .aggregate(ComicPlatform.visiblePlatforms.filter { aggregatePlatforms.contains($0) })
     }
 }
