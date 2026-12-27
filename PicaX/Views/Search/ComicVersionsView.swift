@@ -159,7 +159,7 @@ struct OtherComicSourcesPage: View {
         .task { await model.search(target: target, keyword: query, accounts: searchAccounts, options: .init()) }
     }
 
-    private var target: ComicSearchTarget { .aggregate(ComicPlatform.onlinePlatforms.filter { $0 != item.platform }) }
+    private var target: ComicSearchTarget { .aggregate(ComicPlatform.visiblePlatforms.filter { $0 != item.platform }) }
     private var query: String { "\"" + ComicTitleMatcher.versionSearchTitle(item.title).replacingOccurrences(of: "\"", with: "") + "\"" }
     private var searchAccounts: [ComicPlatform: PlatformAccount] {
         Dictionary(uniqueKeysWithValues: target.platforms.compactMap { platform in accounts.account(for: platform).map { (platform, $0) } })
