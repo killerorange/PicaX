@@ -9,7 +9,7 @@ struct ExploreSettingsView: View {
         PicaxGroupedList {
             Section("平台") {
                 Picker("默认选中平台", selection: $defaultPlatformID) {
-                    ForEach(ComicPlatform.onlinePlatforms) { platform in
+                    ForEach(ComicPlatform.visiblePlatforms) { platform in
                         Text(platform.title)
                             .tag(platform.rawValue)
                     }
@@ -20,6 +20,11 @@ struct ExploreSettingsView: View {
         }
         .navigationTitle("发现页")
         .picaxHidesTabBar()
+        .onAppear {
+            if !ComicPlatform.visiblePlatforms.contains(where: { $0.rawValue == defaultPlatformID }) {
+                defaultPlatformID = ComicPlatform.picacg.rawValue
+            }
+        }
         .picaxOnChange(of: rememberSelectedPlatform) { _, newValue in
             updateRememberedPlatform(newValue)
         }
