@@ -12,7 +12,7 @@ struct ExplorePage: View {
         PicaxGroupedList {
             Section {
                 Picker("平台", selection: $selectedPlatform) {
-                    ForEach(ComicPlatform.onlinePlatforms) { platform in
+                    ForEach(ComicPlatform.visiblePlatforms) { platform in
                         Label(platform.title, systemImage: platform.systemImage)
                             .tag(platform)
                     }
@@ -83,14 +83,16 @@ struct ExplorePage: View {
 
     private var initialPlatform: ComicPlatform {
         if rememberSelectedPlatform,
-           let platform = ComicPlatform(rawValue: lastSelectedPlatformID) {
+           let platform = ComicPlatform(rawValue: lastSelectedPlatformID),
+           ComicPlatform.visiblePlatforms.contains(platform) {
             return platform
         }
         return defaultPlatform
     }
 
     private var defaultPlatform: ComicPlatform {
-        ComicPlatform(rawValue: defaultPlatformID) ?? .picacg
+        let platform = ComicPlatform(rawValue: defaultPlatformID) ?? .picacg
+        return ComicPlatform.visiblePlatforms.contains(platform) ? platform : .picacg
     }
 }
 
