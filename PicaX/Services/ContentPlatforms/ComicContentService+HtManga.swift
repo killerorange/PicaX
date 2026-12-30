@@ -17,7 +17,9 @@ extension ComicContentService {
                 path = "/albums-favorite_ranking-type-week.html"
             case .month:
                 path = "/albums-favorite_ranking-type-month.html"
-            case .year, .allTime:
+            case .year:
+                path = "/albums-favorite_ranking-type-year.html"
+            case .allTime:
                 throw ComicContentError.unsupported("绅士漫画没有\(period.title)接口。")
             }
         case .latest:
