@@ -11,7 +11,7 @@ struct SettingsRootContent: View {
         )
         settingsSection(
             "内容与数据",
-            routes: [.downloads, .history, .readingDuration, .storage, .backup]
+            routes: [.followUpdates, .downloads, .history, .readingDuration, .storage, .backup]
         )
         #if os(iOS)
         settingsSection(
