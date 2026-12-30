@@ -668,19 +668,19 @@ private enum BackupImportSource {
         }
     }
 
-    var expectedFileExtension: String {
+    var acceptedFileExtensions: [String] {
         switch self {
         case .picax:
-            "picax"
+            ["zest", "picax"]
         case .picaComic:
-            "picadata"
+            ["picadata"]
         }
     }
 
     var invalidFileMessage: String {
         switch self {
         case .picax:
-            "请选择 .picax 备份文件。"
+            "请选择 .zest 或 .picax 备份文件。"
         case .picaComic:
             "请选择 .picadata 备份文件。"
         }
@@ -696,7 +696,7 @@ private enum BackupImportSource {
     }
 
     func accepts(_ url: URL) -> Bool {
-        url.pathExtension.compare(expectedFileExtension, options: [.caseInsensitive]) == .orderedSame
+        acceptedFileExtensions.contains(url.pathExtension.lowercased())
     }
 
     func preview(from data: Data) throws -> BackupImportPreview {
