@@ -1,6 +1,13 @@
 import SwiftUI
 
 struct CategoriesPage: View {
+    var embedded = false
+    @Binding var boundPlatform: ComicPlatform
+
+    init(embedded: Bool = false, boundPlatform: Binding<ComicPlatform> = .constant(.picacg)) {
+        self.embedded = embedded
+        _boundPlatform = boundPlatform
+    }
     @EnvironmentObject private var platformAccounts: PlatformAccountService
     @StateObject private var viewModel = CategoriesViewModel(service: ComicContentService())
     @AppStorage(ExploreSettingsKey.categoriesLastSelectedPlatform) private var lastSelectedPlatformID = ComicPlatform.picacg.rawValue
@@ -77,11 +84,16 @@ struct CategoriesPage: View {
             }
         }
         .background(AppColor.groupedBackground)
-        .navigationTitle("分类")
+        .navigationTitle(embedded ? "发现" : "分类")
         .refreshable {
             await loadCategories(force: true)
         }
         .onAppear {
+            if embedded {
+                selectedPlatform = boundPlatform
+                didInitializePlatform = true
+                return
+            }
             guard !didInitializePlatform else { return }
             if let saved = ComicPlatform(rawValue: lastSelectedPlatformID),
                ComicPlatform.visiblePlatforms.contains(saved) {
@@ -90,7 +102,16 @@ struct CategoriesPage: View {
             didInitializePlatform = true
         }
         .picaxOnChange(of: selectedPlatform) { _, newValue in
-            lastSelectedPlatformID = newValue.rawValue
+            if embedded {
+                boundPlatform = newValue
+            } else {
+                lastSelectedPlatformID = newValue.rawValue
+            }
+        }
+        .picaxOnChange(of: boundPlatform) { _, newValue in
+            if embedded, selectedPlatform != newValue {
+                selectedPlatform = newValue
+            }
         }
         .task(id: selectedPlatform) {
             await loadCategories()
