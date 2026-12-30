@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsPage: View {
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     // Hidden entries (code kept for possible restore): network/proxy,
     // keyword blocking, Watch connectivity.
     private static var hiddenRoutes: Set<SettingsRoute> {
