@@ -185,6 +185,16 @@ struct ReadingDurationListPage: View {
         .background(AppColor.groupedBackground)
         .picaxSensitiveImageContent(!readingDuration.records.isEmpty)
         .navigationTitle("阅读时长")
+        .toolbar {
+            ToolbarItem(placement: .picaxTopBarTrailing) {
+                NavigationLink {
+                    ReadingDurationSettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("阅读时长设置")
+            }
+        }
     }
 
     private var totalTrendPoints: [ReadingDurationTrendPoint] {
