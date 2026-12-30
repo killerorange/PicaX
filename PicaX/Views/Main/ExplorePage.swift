@@ -90,7 +90,7 @@ struct ExplorePage: View {
                 }
             } else {
                 ForEach(categoriesViewModel.groupedDisplayItems) { group in
-                    Section(group.title) {
+                    Section(group.title == selectedPlatform.title ? "分类" : group.title) {
                         ForEach(group.items) { item in
                             NavigationLink {
                                 if item.platform == .picacg {
