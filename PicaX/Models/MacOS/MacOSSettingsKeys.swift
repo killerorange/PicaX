@@ -182,6 +182,8 @@ nonisolated enum MacOSSidebarDestination: String, CaseIterable, Identifiable, Ha
             .explore
         case .categories:
             .categories
+        case .settings:
+            .home
         }
     }
 }
