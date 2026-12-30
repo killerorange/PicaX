@@ -197,12 +197,12 @@ private struct DownloadedComicInfoHeader: View {
             ComicCoverView(url: coverURL, accentColor: record.item.accentColor, width: 74, height: 100)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(record.item.title)
+                Text(record.item.title.zestSimplified)
                     .font(.headline)
                     .lineLimit(3)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle)
+                    Text(record.item.subtitle.zestSimplified)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -228,7 +228,7 @@ private struct DownloadedChapterRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 3) {
-                Text(chapter.chapter.title)
+                Text(chapter.chapter.title.zestSimplified)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
 
