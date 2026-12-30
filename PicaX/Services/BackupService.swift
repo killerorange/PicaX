@@ -39,7 +39,9 @@ struct PicaXBackupDocument: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         if let temporaryFileURL {
-            return try FileWrapper(url: temporaryFileURL, options: [])
+            let wrapper = try FileWrapper(url: temporaryFileURL, options: [])
+            wrapper.preferredFilename = temporaryFileURL.lastPathComponent
+            return wrapper
         }
         return FileWrapper(regularFileWithContents: data)
     }
@@ -272,6 +274,12 @@ enum BackupService {
         )
     }
 
+    private static let backupFileNameFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter
+    }()
+
     static func makeArchiveFile(
         includedContent: Set<BackupContentKind>,
         defaults: UserDefaults = .standard
@@ -290,8 +298,8 @@ enum BackupService {
         )
         let backupMetadata = try encoder.encode(backup)
         let archiveURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PicaXBackup-\(UUID().uuidString)")
-            .appendingPathExtension("picax")
+            .appendingPathComponent("Zest-Backup-\(Self.backupFileNameFormatter.string(from: Date()))")
+            .appendingPathExtension("zest")
 
         return try await Task.detached(priority: .utility) {
             do {
