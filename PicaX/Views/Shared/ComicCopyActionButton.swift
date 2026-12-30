@@ -18,7 +18,7 @@ struct ComicCopyActionButton: View {
                     HStack(spacing: 10) {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(action.title.zestSimplified)
+                                ZestText(action.title)
                                     .foregroundStyle(.primary)
 
                                 Text(action.value)
