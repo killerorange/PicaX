@@ -33,7 +33,7 @@ struct OnboardingLegalConfirmationView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("协议确认")
                         .font(.headline)
-                    Text(step.document.title)
+                    Text(step.document.title.zestSimplified)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
