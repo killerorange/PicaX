@@ -14,7 +14,8 @@ struct ComicListSection: View {
     @AppStorage(ComicListSettingsKey.layoutMode) private var layoutMode = ComicListLayoutMode.list.rawValue
     @AppStorage(AppAppearanceSettingsKey.usesAdaptiveWideLayout) private var usesAdaptiveWideLayout = true
     @AppStorage(ReadFilterSettingsKey.hidesReadComicsInLists) private var hidesReadComicsInLists = false
-    @AppStorage(ReadFilterSettingsKey.hidesReadLaterComicsInLists) private var hidesReadLaterComicsInLists = false
+    // 稍后再读入口已藏起、开关已移除，忽略以前保存的值
+    private let hidesReadLaterComicsInLists = false
     @AppStorage(ReadFilterSettingsKey.hiddenProgressThreshold) private var hiddenProgressThreshold = 100
     @AppStorage(ComicTitleMatchingSettingsKey.isEnabled) private var matchesComicTitles = ComicTitleMatchingSettingsKey.defaultIsEnabled
     @AppStorage(ComicTitleMatchingSettingsKey.similarityThreshold) private var comicTitleSimilarityThreshold = ComicTitleMatchingSettingsKey.defaultSimilarityThreshold
