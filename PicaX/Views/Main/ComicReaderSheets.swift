@@ -21,7 +21,7 @@ struct ReaderChapterCommentsView: View {
                     Text("章节评论")
                         .font(.headline)
                     Spacer()
-                    Text(chapter.title.zestSimplified)
+                    ZestText(chapter.title)
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
