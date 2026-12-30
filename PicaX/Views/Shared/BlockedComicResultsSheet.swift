@@ -23,7 +23,7 @@ struct BlockedComicResultsSheet: View {
                 } else {
                     List(matches) { match in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(match.item.title.zestSimplified)
+                            ZestText(match.item.title)
                             Text("\(match.item.platformTitle) · 命中：\(match.rule)")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
