@@ -97,7 +97,7 @@ private struct DownloadRecordCardItem: View {
         VStack(alignment: .leading, spacing: 4) {
             ComicCoverView(url: coverURL, accentColor: record.item.accentColor, width: 92, height: 124)
 
-            Text(record.item.title)
+            Text(record.item.title.zestSimplified)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
