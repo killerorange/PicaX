@@ -11,12 +11,12 @@ struct SettingsRootContent: View {
         )
         settingsSection(
             "内容与数据",
-            routes: [.downloads, .history, .readingDuration, .blockingKeywords, .storage, .backup]
+            routes: [.downloads, .history, .readingDuration, .storage, .backup]
         )
         #if os(iOS)
         settingsSection(
             "网络与应用",
-            routes: [.appDisplay, .appBehavior, .watchConnectivity, .about]
+            routes: [.appDisplay, .appBehavior, .about]
         )
         #elseif os(macOS)
         settingsSection(
