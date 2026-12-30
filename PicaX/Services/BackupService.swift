@@ -6,6 +6,7 @@ import ZIPFoundation
 
 extension UTType {
     nonisolated static let picaxBackup = UTType(exportedAs: "moye.picax.backup", conformingTo: .data)
+    nonisolated static let zestBackup = UTType(exportedAs: "moye.zest.backup", conformingTo: .data)
     nonisolated static let picaComicBackup = UTType(importedAs: "moye.picacomic.backup", conformingTo: .data)
 }
 
@@ -15,8 +16,8 @@ nonisolated enum BackupImportMode: Equatable, Sendable {
 }
 
 struct PicaXBackupDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.picaxBackup] }
-    static var writableContentTypes: [UTType] { [.picaxBackup] }
+    static var readableContentTypes: [UTType] { [.zestBackup, .picaxBackup] }
+    static var writableContentTypes: [UTType] { [.zestBackup] }
 
     private var data: Data
     var temporaryFileURL: URL?
