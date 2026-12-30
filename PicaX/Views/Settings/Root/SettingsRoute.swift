@@ -11,6 +11,7 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
     case downloads
     case history
     case readingDuration
+    case followUpdates
     case blockingKeywords
     case storage
     case backup
@@ -49,6 +50,8 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
             "历史记录"
         case .readingDuration:
             "阅读时长"
+        case .followUpdates:
+            "追更"
         case .blockingKeywords:
             "关键词屏蔽"
         case .storage:
@@ -96,6 +99,8 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
             "clock.arrow.circlepath"
         case .readingDuration:
             "timer"
+        case .followUpdates:
+            "sparkles"
         case .blockingKeywords:
             "eye.slash"
         case .storage:
@@ -158,6 +163,8 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
             ["阅读进度", "记录", "清空"]
         case .readingDuration:
             ["统计", "趋势", "单次", "低于", "清空", "记录"]
+        case .followUpdates:
+            ["更新", "新章节", "提醒"]
         case .blockingKeywords:
             ["屏蔽", "黑名单", "关键词", "标签", "JM"]
         case .storage:
