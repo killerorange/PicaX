@@ -795,7 +795,7 @@ private struct BackupImportPreviewSheet: View {
     }
 
     private var includedContent: [BackupContentKind] {
-        BackupContentKind.allCases.filter { preview.backup.contentSelection.contains($0) }
+        BackupContentKind.allCases.filter { $0 != .readLater && $0 != .blockingKeywords && preview.backup.contentSelection.contains($0) }
     }
 
     private var canImport: Bool {
