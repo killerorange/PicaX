@@ -145,8 +145,11 @@ final class FollowUpdatesService: ObservableObject {
         synchronizeWithFavorites()
     }
 
+    // Zest 已藏起追更入口，自动检查总开关关闭；恢复功能时改回 true。
+    private static let automaticChecksEnabled = false
+
     func checkAutomaticallyIfNeeded() {
-        guard isEnabled else { return }
+        guard Self.automaticChecksEnabled, isEnabled else { return }
         checkNow(force: false)
     }
 
