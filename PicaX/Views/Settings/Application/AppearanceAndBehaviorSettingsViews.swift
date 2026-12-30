@@ -73,6 +73,9 @@ struct AppDisplaySettingsView: View {
 }
 
 struct AppBehaviorSettingsView: View {
+    // Zest：启动检查更新已关闭（见 AppLaunchExperience），开关一并隐藏
+    private static let showsUpdateCheckToggle = false
+
     @AppStorage(AppBehaviorSettingsKey.defaultLaunchTab) private var defaultLaunchTabRaw = AppTab.home.rawValue
     @AppStorage(AppBehaviorSettingsKey.checksClipboardForComicLinks) private var checksClipboardForComicLinks = false
     @AppStorage(AppBehaviorSettingsKey.checksClipboardOnlyOnLaunch) private var checksClipboardOnlyOnLaunch = false
@@ -104,9 +107,11 @@ struct AppBehaviorSettingsView: View {
                     Toggle("仅启动应用时检查", isOn: $checksClipboardOnlyOnLaunch)
                 }
 
-                Toggle("启动时检查更新", isOn: $checksUpdatesOnLaunch)
+                if Self.showsUpdateCheckToggle {
+                    Toggle("启动时检查更新", isOn: $checksUpdatesOnLaunch)
+                }
             } footer: {
-                Text("剪贴板检查会提示打开支持链接或 JM 车牌号。启动更新检查只会在发现新版本时提示，检查失败不会打断启动。")
+                Text("剪贴板检查会提示打开支持链接或 JM 车牌号。")
             }
 
             #if os(iOS)
@@ -124,6 +129,12 @@ struct AppBehaviorSettingsView: View {
                 #endif
             } footer: {
                 Text("开启后，包含漫画封面或章节图片的页面会标记为敏感内容；进入后台后系统会用占位内容保护这些页面。")
+            }
+        }
+        .onAppear {
+            // 旧版本保存的启动页可能已不在底栏，避免选择器显示空白
+            if !AppTab.allCases.contains(where: { $0.rawValue == defaultLaunchTabRaw }) {
+                defaultLaunchTabRaw = AppTab.home.rawValue
             }
         }
         .navigationTitle("App 行为")
