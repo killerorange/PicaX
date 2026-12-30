@@ -7,8 +7,29 @@ struct ExplorePage: View {
     @AppStorage(ExploreSettingsKey.lastSelectedPlatform) private var lastSelectedPlatformID = ComicPlatform.picacg.rawValue
     @State private var selectedPlatform: ComicPlatform = .picacg
     @State private var didInitializePlatform = false
+    @State private var showsCategories = false
 
     var body: some View {
+        Group {
+            if showsCategories {
+                CategoriesPage(embedded: true, boundPlatform: $selectedPlatform)
+            } else {
+                exploreList
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("内容", selection: $showsCategories) {
+                    Text("发现").tag(false)
+                    Text("分类").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 180)
+            }
+        }
+    }
+
+    private var exploreList: some View {
         PicaxGroupedList {
             Section {
                 Picker("平台", selection: $selectedPlatform) {
@@ -103,9 +124,9 @@ private struct ExploreEntryRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.title)
+                Text(entry.title.zestSimplified)
                     .font(.headline)
-                Text(entry.subtitle)
+                Text(entry.subtitle.zestSimplified)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -160,7 +181,7 @@ private struct ExploreEntryPage: View {
                 }
             }
         }
-        .navigationTitle(entry.title)
+        .navigationTitle(entry.title.zestSimplified)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
         .toolbar {
