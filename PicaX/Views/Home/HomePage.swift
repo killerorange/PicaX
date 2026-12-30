@@ -48,6 +48,8 @@ struct HomePage: View {
     @State private var shelfComics: [ComicListItem] = HomePage.cachedShelfComics()
     @State private var shelfPlatform: ComicPlatform?
     @State private var isLoadingShelf = false
+    @State private var lastShelfLoadAt: Date?
+    @State private var shelfErrorMessage: String?
 
     var body: some View {
         Group {
@@ -150,7 +152,7 @@ struct HomePage: View {
         .background(AppColor.groupedBackground)
         .picaxSensitiveImageContent(containsVisibleCoverContent)
         .refreshable {
-            await loadShelf()
+            await loadShelf(force: true)
             followUpdates.reload()
         }
         .task {
@@ -187,26 +189,54 @@ struct HomePage: View {
     }
 
     @MainActor
-    private func loadShelf() async {
+    private func loadShelf(force: Bool = false) async {
+        if isLoadingShelf { return }
+        if !force, let lastShelfLoadAt, Date().timeIntervalSince(lastShelfLoadAt) < 300, !shelfComics.isEmpty {
+            return
+        }
         isLoadingShelf = true
         defer { isLoadingShelf = false }
-        var comics: [ComicListItem] = []
+        var localComics: [ComicListItem] = []
         var seen = Set<String>()
         for folder in contentService.localFolders {
             for item in contentService.loadLocalFavorites(folder: folder) where seen.insert(item.readingHistoryID).inserted {
-                comics.append(item)
+                localComics.append(item)
             }
         }
-        for account in visibleLoggedInAccounts where contentService.supportsPlatformFavorite(platform: account.platform) {
-            if let items = try? await contentService.loadFavorites(account: account) {
-                for item in items where seen.insert(item.readingHistoryID).inserted {
-                    comics.append(item)
+        let accounts = visibleLoggedInAccounts.filter { contentService.supportsPlatformFavorite(platform: $0.platform) }
+        var platformResults: [String: [ComicListItem]] = Self.cachedPlatformShelf()
+        var failedPlatforms: [String] = []
+        await withTaskGroup(of: (String, [ComicListItem]?).self) { group in
+            for account in accounts {
+                group.addTask { [contentService] in
+                    (account.platform.rawValue, try? await contentService.loadFavorites(account: account))
+                }
+            }
+            for await (platformID, items) in group {
+                if let items {
+                    platformResults[platformID] = items
+                } else {
+                    failedPlatforms.append(platformID)
                 }
             }
         }
+        if Task.isCancelled { return }
+        let activeIDs = Set(accounts.map { $0.platform.rawValue })
+        platformResults = platformResults.filter { activeIDs.contains($0.key) }
+        var comics = localComics
+        for platform in ComicPlatform.visiblePlatforms {
+            for item in platformResults[platform.rawValue] ?? [] where seen.insert(item.readingHistoryID).inserted {
+                comics.append(item)
+            }
+        }
         shelfComics = comics
+        lastShelfLoadAt = Date()
+        shelfErrorMessage = failedPlatforms.isEmpty ? nil : "部分平台收藏刷新失败，已保留上次结果"
         if let data = try? JSONEncoder().encode(comics) {
             UserDefaults.standard.set(data, forKey: "zest.shelfCache")
+        }
+        if let data = try? JSONEncoder().encode(platformResults) {
+            UserDefaults.standard.set(data, forKey: "zest.shelfPlatformCache")
         }
     }
 
@@ -216,6 +246,14 @@ struct HomePage: View {
             return []
         }
         return comics
+    }
+
+    private static func cachedPlatformShelf() -> [String: [ComicListItem]] {
+        guard let data = UserDefaults.standard.data(forKey: "zest.shelfPlatformCache"),
+              let results = try? JSONDecoder().decode([String: [ComicListItem]].self, from: data) else {
+            return [:]
+        }
+        return results
     }
 
     private var containsVisibleCoverContent: Bool {
