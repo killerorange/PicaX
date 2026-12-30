@@ -152,7 +152,6 @@ struct ZestApp: App {
                     followUpdatesService.configure { platform in
                         platformAccountService.account(for: platform)
                     }
-                    followUpdatesService.checkAutomaticallyIfNeeded()
                     await webDAVSyncService.synchronizeAutomaticallyIfNeeded()
                     hasCompletedInitialStartupSync = true
                 }
@@ -161,7 +160,6 @@ struct ZestApp: App {
                     case .active:
                         downloadService.applicationDidBecomeActive()
                         if hasCompletedInitialStartupSync {
-                            followUpdatesService.checkAutomaticallyIfNeeded()
                             Task {
                                 await webDAVSyncService.synchronizeAutomaticallyIfNeeded()
                             }
