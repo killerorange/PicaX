@@ -7,11 +7,11 @@ struct SettingsRootContent: View {
         settingsSection("账号", routes: [.platformAccounts])
         settingsSection(
             "浏览与阅读",
-            routes: [.home, .explore, .search, .comicList, .comicDetail, .reader]
+            routes: [.explore, .search, .comicList, .comicDetail, .reader]
         )
         settingsSection(
             "内容与数据",
-            routes: [.followUpdates, .downloadedComics, .downloads, .history, .readingDurationList, .readingDuration, .storage, .backup]
+            routes: [.downloadedComics, .downloads, .history, .readingDurationList, .readingDuration, .storage, .backup]
         )
         #if os(iOS)
         settingsSection(
