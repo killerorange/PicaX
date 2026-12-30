@@ -8,7 +8,7 @@ struct HomeComicSourceRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 3) {
-                Text(platform.title)
+                Text(platform.title.zestSimplified)
                     .foregroundStyle(.primary)
                 Text(subtitle)
                     .font(.caption)
@@ -99,11 +99,11 @@ struct HomeComicSourceFeaturePage: View {
         }
         .picaxInsetGroupedListStyle()
         .background(AppColor.groupedBackground)
-        .navigationTitle(platform.title)
+        .navigationTitle(platform.title.zestSimplified)
         .picaxHidesTabBar()
         .alert(item: $message) { message in
             Alert(
-                title: Text(message.title),
+                title: Text(message.title.zestSimplified),
                 message: Text(message.detail),
                 dismissButton: .default(Text("好"))
             )
@@ -242,7 +242,7 @@ private struct SourceRouteSpeedTestControl: View {
                     } label: {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(option.title)
+                                Text(option.title.zestSimplified)
                                     .foregroundStyle(.primary)
                                 if !result.endpoint.isEmpty {
                                     Text(result.endpoint)
@@ -341,13 +341,13 @@ private struct PicacgSourceFeatureSection: View {
 
             Picker("搜索与分类排序", selection: $defaultSort) {
                 ForEach(PicacgSortMode.allCases) { mode in
-                    Text(mode.title).tag(mode.rawValue)
+                    Text(mode.title.zestSimplified).tag(mode.rawValue)
                 }
             }
 
             Picker("收藏排序", selection: $favoriteSort) {
                 ForEach(PicacgFavoriteSort.allCases) { mode in
-                    Text(mode.title).tag(mode.rawValue)
+                    Text(mode.title.zestSimplified).tag(mode.rawValue)
                 }
             }
 
@@ -512,7 +512,7 @@ private struct JmComicSourceFeatureSection: View {
 
             Picker("API 域名", selection: $apiEndpoint) {
                 ForEach(JmAPIEndpoint.availableEndpoints) { endpoint in
-                    Text(endpoint.title).tag(endpoint.rawValue)
+                    Text(endpoint.title.zestSimplified).tag(endpoint.rawValue)
                 }
             }
             .disabled(autoSelectAPIEndpoint)
@@ -558,7 +558,7 @@ private struct JmComicSourceFeatureSection: View {
 
             Picker("图片分流", selection: $imageEndpoint) {
                 ForEach(JmImageEndpoint.allCases) { endpoint in
-                    Text(endpoint.title).tag(endpoint.rawValue)
+                    Text(endpoint.title.zestSimplified).tag(endpoint.rawValue)
                 }
             }
 
@@ -580,7 +580,7 @@ private struct JmComicSourceFeatureSection: View {
 
             Picker("收藏排序", selection: $favoriteSort) {
                 ForEach(JmFavoriteSort.allCases) { sort in
-                    Text(sort.title).tag(sort.rawValue)
+                    Text(sort.title.zestSimplified).tag(sort.rawValue)
                 }
             }
 
@@ -759,7 +759,7 @@ private struct EhentaiSourceFeatureSection: View {
         Section("E-Hentai") {
             Picker("画廊站点", selection: siteBinding) {
                 ForEach(EhentaiSite.allCases) { site in
-                    Text(site.title).tag(site.rawValue)
+                    Text(site.title.zestSimplified).tag(site.rawValue)
                 }
             }
 
