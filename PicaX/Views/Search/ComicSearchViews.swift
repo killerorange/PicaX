@@ -803,7 +803,7 @@ private struct ComicSearchAdvancedOptionsSheet: View {
             if !platform.searchSortChoices.isEmpty {
                 Picker(selection: sortSelection(for: platform)) {
                     ForEach(platform.searchSortChoices) { choice in
-                        Text(choice.title.zestSimplified).tag(choice.value)
+                        ZestText(choice.title).tag(choice.value)
                     }
                 } label: {
                     Label("排序方式", systemImage: "arrow.up.arrow.down")
@@ -825,7 +825,7 @@ private struct ComicSearchAdvancedOptionsSheet: View {
                     Picker("语言筛选", selection: languageSelection(for: platform)) {
                         Text("不限").tag(ComicSearchLanguage?.none)
                         ForEach(ComicSearchLanguage.allCases) { language in
-                            Text(language.title.zestSimplified).tag(Optional(language))
+                            ZestText(language.title).tag(Optional(language))
                         }
                     }
                     .pickerStyle(.segmented)
