@@ -97,17 +97,12 @@ struct PlatformLoginView: View {
                 }
             }
 
-            Section {
-                NavigationLink {
-                    HomeComicSourceFeaturePage(
-                        platform: platform,
-                        service: service,
-                        showsAccountSection: false
-                    )
-                } label: {
-                    Label("漫画源设置", systemImage: "slider.horizontal.3")
-                }
-            }
+            HomeComicSourceFeaturePage(
+                platform: platform,
+                service: service,
+                showsAccountSection: false,
+                embedded: true
+            )
 
             Section {
                 if supportsPasswordLogin {
