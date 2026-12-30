@@ -313,6 +313,9 @@ extension ComicContentService {
         }
         guard let encrypted = envelope["data"] as? String, !encrypted.isEmpty else {
             if let dataList = envelope["data"] as? [Any], dataList.isEmpty {
+                // JM returns empty data (not 401) when the session is revoked;
+                // treat check-in endpoints as expired so auto re-login retries.
+                if cookies != nil && path.hasPrefix("daily") { throw JmSessionExpired() }
                 throw ComicContentError.invalidResponse("JMComic 返回空数据。")
             }
             throw ComicContentError.invalidResponse("JMComic 响应缺少 data。")
