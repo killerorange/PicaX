@@ -103,7 +103,6 @@ extension View {
     }
 
     @ViewBuilder
-    @ViewBuilder
     func picaxLargeTitleCompact() -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
