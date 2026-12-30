@@ -15,6 +15,39 @@ final class ZestSimplifiedSettings: ObservableObject {
 }
 
 
+/// 自己监听繁简开关的文字。父视图输入没变（含 Equatable 的列表行）时也能单独刷新，
+/// 不需要重建页面，导航和滚动位置不受影响。
+struct ZestText: View {
+    @ObservedObject private var settings = ZestSimplifiedSettings.shared
+    private let raw: String
+
+    init(_ raw: String) {
+        self.raw = raw
+    }
+
+    var body: some View {
+        // 读一次 enabled，让 SwiftUI 记录依赖
+        let _ = settings.enabled
+        Text(raw.zestSimplified)
+    }
+}
+
+private struct ZestNavigationTitle: ViewModifier {
+    @ObservedObject private var settings = ZestSimplifiedSettings.shared
+    let raw: String
+
+    func body(content: Content) -> some View {
+        let _ = settings.enabled
+        content.navigationTitle(raw.zestSimplified)
+    }
+}
+
+extension View {
+    func zestNavigationTitle(_ raw: String) -> some View {
+        modifier(ZestNavigationTitle(raw: raw))
+    }
+}
+
 extension String {
     /// 繁体转简体显示（设置 settings.simplifiedChinese，默认开）
     var zestSimplified: String {
