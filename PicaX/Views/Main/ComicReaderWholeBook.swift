@@ -361,7 +361,7 @@ struct ReaderWholeBookContinuousView: View {
             Image(systemName: "arrow.down")
                 .font(.caption.weight(.bold))
             if startsBook {
-                Text(section.book.detail.item.title)
+                Text(section.book.detail.item.title.zestSimplified)
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
