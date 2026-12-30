@@ -225,7 +225,7 @@ private struct FlowTagLinkButton: View {
 
     var body: some View {
         ComicTagContentLabel(
-            tag.title,
+            tag.title.zestSimplified,
             color: color,
             font: .caption.weight(.medium),
             imageSize: 18
