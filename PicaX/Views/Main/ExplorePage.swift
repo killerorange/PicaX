@@ -2,47 +2,21 @@ import Combine
 import SwiftUI
 
 struct ExplorePage: View {
+    @EnvironmentObject private var platformAccounts: PlatformAccountService
     @AppStorage(ExploreSettingsKey.defaultPlatform) private var defaultPlatformID = ComicPlatform.picacg.rawValue
     @AppStorage(ExploreSettingsKey.rememberSelectedPlatform) private var rememberSelectedPlatform = true
     @AppStorage(ExploreSettingsKey.lastSelectedPlatform) private var lastSelectedPlatformID = ComicPlatform.picacg.rawValue
     @State private var selectedPlatform: ComicPlatform = .picacg
     @State private var didInitializePlatform = false
-    @State private var showsCategories = false
     @StateObject private var categoriesViewModel = CategoriesViewModel(service: ComicContentService())
 
     var body: some View {
-        Group {
-            if showsCategories {
-                CategoriesPage(embedded: true, boundPlatform: $selectedPlatform, viewModel: categoriesViewModel)
-            } else {
-                exploreList
-            }
-        }
-        .picaxOnChange(of: selectedPlatform) { _, newValue in
-            if rememberSelectedPlatform {
-                lastSelectedPlatformID = newValue.rawValue
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 2) {
-                    ForEach([false, true], id: \.self) { isCategories in
-                        Button {
-                            showsCategories = isCategories
-                        } label: {
-                            Text(isCategories ? "分类" : "发现")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(width: 72, height: 30)
-                                .background(showsCategories == isCategories ? Color.secondary.opacity(0.18) : Color.clear, in: Capsule())
-                                .foregroundStyle(Color.primary)
-                        }
-                        .buttonStyle(.plain)
-                    }
+        exploreList
+            .picaxOnChange(of: selectedPlatform) { _, newValue in
+                if rememberSelectedPlatform {
+                    lastSelectedPlatformID = newValue.rawValue
                 }
-                .padding(3)
-                .background(.ultraThinMaterial, in: Capsule())
             }
-        }
     }
 
     private var exploreList: some View {
@@ -72,6 +46,14 @@ struct ExplorePage: View {
                     }
                 }
             }
+
+            categoriesSections
+        }
+        .task(id: selectedPlatform) {
+            await categoriesViewModel.load(
+                platform: selectedPlatform,
+                account: platformAccounts.account(for: selectedPlatform)
+            )
         }
         .background(AppColor.groupedBackground)
         .onAppear {
@@ -89,6 +71,71 @@ struct ExplorePage: View {
         .picaxOnChange(of: defaultPlatformID) { _, _ in
             if !rememberSelectedPlatform {
                 selectedPlatform = defaultPlatform
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var categoriesSections: some View {
+        switch categoriesViewModel.state {
+        case .idle, .loading:
+            Section("分类") {
+                CategoryLoadingSection()
+            }
+        case .loaded(let items, _):
+            if items.isEmpty {
+                Section("分类") {
+                    ContentUnavailableView("暂无分类", systemImage: "square.grid.2x2")
+                        .listRowBackground(Color.clear)
+                }
+            } else {
+                ForEach(categoriesViewModel.groupedDisplayItems) { group in
+                    Section(group.title) {
+                        ForEach(group.items) { item in
+                            NavigationLink {
+                                if item.platform == .picacg {
+                                    ComicTagComicsPage(tag: item.tag)
+                                } else {
+                                    ComicSearchPage(
+                                        initialQuery: item.query,
+                                        platform: item.platform,
+                                        recordsInitialSearchInHistory: false
+                                    )
+                                }
+                            } label: {
+                                CategoryListRow(item: item)
+                            }
+                        }
+                    }
+                }
+                if categoriesViewModel.canLoadMore {
+                    Section {
+                        CategoryAutoLoadRow()
+                            .onAppear {
+                                categoriesViewModel.loadMoreCategories()
+                            }
+                    }
+                }
+            }
+        case .failed(let message):
+            Section("分类") {
+                ContentUnavailableView {
+                    Label("加载失败", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("重试") {
+                        Task {
+                            await categoriesViewModel.load(
+                                platform: selectedPlatform,
+                                account: platformAccounts.account(for: selectedPlatform),
+                                force: true
+                            )
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .listRowBackground(Color.clear)
             }
         }
     }
