@@ -8,7 +8,7 @@ struct MainTabView: View {
 
     @EnvironmentObject private var followUpdates: FollowUpdatesService
     @AppStorage(AppAppearanceSettingsKey.allowsAdaptiveVerticalBars) private var allowsAdaptiveVerticalBars = true
-    @AppStorage("settings.simplifiedChinese") private var simplifiedChinese = true
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @State private var selectedTab: Selection
 
     init() {
@@ -25,20 +25,17 @@ struct MainTabView: View {
 
     @ViewBuilder
     var body: some View {
+        let _ = simplifiedSettings.enabled
         #if os(macOS)
         MacOSRootView()
-            .id(simplifiedChinese)
         #elseif os(iOS)
         if #available(iOS 18.0, *) {
             searchIntegratedTabView
-                .id(simplifiedChinese)
-        } else {
+            } else {
             legacyTabView
-                .id(simplifiedChinese)
-        }
+            }
         #else
         legacyTabView
-            .id(simplifiedChinese)
         #endif
     }
 
