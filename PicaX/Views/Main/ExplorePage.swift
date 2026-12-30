@@ -2,7 +2,6 @@ import Combine
 import SwiftUI
 
 struct ExplorePage: View {
-    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @EnvironmentObject private var platformAccounts: PlatformAccountService
     @AppStorage(ExploreSettingsKey.defaultPlatform) private var defaultPlatformID = ComicPlatform.picacg.rawValue
     @AppStorage(ExploreSettingsKey.rememberSelectedPlatform) private var rememberSelectedPlatform = true
@@ -183,9 +182,9 @@ private struct ExploreEntryRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.title.zestSimplified)
+                ZestText(entry.title)
                     .font(.headline)
-                Text(entry.subtitle.zestSimplified)
+                ZestText(entry.subtitle)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -240,7 +239,7 @@ private struct ExploreEntryPage: View {
                 }
             }
         }
-        .navigationTitle(entry.title.zestSimplified)
+        .zestNavigationTitle(entry.title)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
         .toolbar {
