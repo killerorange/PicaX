@@ -28,6 +28,10 @@ struct SettingsDestinationView: View {
             ReadingDurationSettingsView()
         case .followUpdates:
             FollowUpdatesPage(service: ComicContentService())
+        case .downloadedComics:
+            DownloadListPage(service: ComicContentService())
+        case .readingDurationList:
+            ReadingDurationListPage(service: ComicContentService())
         case .blockingKeywords:
             BlockingKeywordSettingsView()
         case .storage:
