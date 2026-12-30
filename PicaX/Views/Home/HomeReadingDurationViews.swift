@@ -272,14 +272,6 @@ struct ReadingDurationListPage: View {
                 ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID) { selectedPointID = $0 }
                     .frame(height: 180).padding(.vertical, 8)
             }
-            Section("阅读分析") {
-                let activeDays = chartPoints.filter { $0.seconds > 0 }.count
-                LabeledContent("阅读天数", value: "\(activeDays) 天")
-                LabeledContent("日均", value: ReadingDurationService.formattedDuration(activeDays > 0 ? periodSeconds / Double(activeDays) : 0))
-                if let top = rankedRecords.first, periodSeconds > 0 {
-                    LabeledContent("读得最久", value: "\(Int(top.period / periodSeconds * 100))%")
-                }
-            }
             if rankedRecords.isEmpty {
                 ContentUnavailableView("本期暂无阅读时长", systemImage: "timer")
                     .listRowBackground(Color.clear)
@@ -437,7 +429,7 @@ private struct ReadingDurationTrendChart: View {
                         }
                         .frame(height: 118)
 
-                        Text(label(for: point.date))
+                        Text(points.count > 14 && (points.firstIndex(where: { $0.id == point.id }) ?? 0) % 7 != 0 ? "" : label(for: point.date))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
