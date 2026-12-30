@@ -49,7 +49,7 @@ struct ComicDetailHeader: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     if !detail.item.subtitle.isEmpty {
-                        Text(detail.item.subtitle)
+                        Text(detail.item.subtitle.zestSimplified)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
