@@ -314,6 +314,7 @@ private enum DownloadTaskControlError: Error {
 private struct DownloadedImagePageResult: Sendable {
     let pageURL: URL
     let byteCount: Int
+    var alreadyDownloaded = false
 }
 
 private struct DownloadChapterTitleBlocker: Sendable {
@@ -1317,7 +1318,7 @@ final class DownloadService: ObservableObject {
 
             while let result = try await group.next() {
                 // Release network buffers before inference and queue only one page per book.
-                if let enhancementModel {
+                if let enhancementModel, !result.alreadyDownloaded {
                     _ = await ReaderImageEnhancer.shared.processPage(result.pageURL, model: enhancementModel)
                     try Task.checkCancellation()
                     try checkTaskCanContinue(taskID)
@@ -1366,6 +1367,16 @@ final class DownloadService: ObservableObject {
     ) async throws -> DownloadedImagePageResult {
         try Task.checkCancellation()
         try checkTaskCanContinue(taskID)
+        // 断点续传：已下载的页直接跳过
+        let pagePrefix = String(format: "%04d.", pageIndex + 1)
+        if let existing = try? fileManager.contentsOfDirectory(atPath: directoryURL.path),
+           let name = existing.first(where: { $0.hasPrefix(pagePrefix) }) {
+            let existingURL = directoryURL.appendingPathComponent(name)
+            let size = (try? fileManager.attributesOfItem(atPath: existingURL.path)[.size] as? Int) ?? 0
+            if size > 0 {
+                return DownloadedImagePageResult(pageURL: existingURL, byteCount: size, alreadyDownloaded: true)
+            }
+        }
         let startedAt = Date()
         let downloadedData = try await loadImageDataWithRetry(urlString: urlString)
         try Task.checkCancellation()
