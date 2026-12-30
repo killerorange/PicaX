@@ -54,6 +54,12 @@ struct DownloadListPage: View {
         )
         .toolbar {
             ToolbarItemGroup(placement: .picaxTopBarTrailing) {
+                NavigationLink {
+                    DownloadSettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("下载设置")
                 #if os(iOS) || os(macOS)
                 if !displayRecords.isEmpty {
                     Button {
