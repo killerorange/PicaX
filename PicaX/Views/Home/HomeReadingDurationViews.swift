@@ -141,88 +141,177 @@ private struct ReadingDurationCardItem: View {
 struct ReadingDurationListPage: View {
     @EnvironmentObject private var readingDuration: ReadingDurationService
     let service: ComicContentService
+    @State private var range: Range = .week
+    @State private var offset = 0
+    @State private var selectedPointID: String?
+
+    enum Range: String, CaseIterable, Identifiable {
+        case day = "日", week = "周", month = "月", year = "年", all = "全部"
+        var id: String { rawValue }
+    }
+
+    private var calendar: Calendar { Calendar.current }
+    private var periodStart: Date {
+        let now = Date()
+        let base: Date
+        switch range {
+        case .day: base = calendar.startOfDay(for: now)
+        case .week: base = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
+        case .month: base = calendar.dateInterval(of: .month, for: now)?.start ?? calendar.startOfDay(for: now)
+        case .year: base = calendar.dateInterval(of: .year, for: now)?.start ?? calendar.startOfDay(for: now)
+        case .all: return Date.distantPast
+        }
+        let component: Calendar.Component = range == .day ? .day : range == .week ? .weekOfYear : range == .month ? .month : .year
+        return calendar.date(byAdding: component, value: offset, to: base) ?? base
+    }
+    private var periodEnd: Date {
+        if range == .all { return Date.distantFuture }
+        let component: Calendar.Component = range == .day ? .day : range == .week ? .weekOfYear : range == .month ? .month : .year
+        return calendar.date(byAdding: component, value: 1, to: periodStart) ?? periodStart
+    }
+    private var dailyTotals: [String: TimeInterval] {
+        var totals: [String: TimeInterval] = [:]
+        for record in readingDuration.records {
+            if record.dailySeconds.isEmpty {
+                totals[ReadingDurationService.dayKey(for: record.lastReadAt), default: 0] += max(record.totalSeconds, 0)
+            } else {
+                for (k, v) in record.dailySeconds { totals[k, default: 0] += max(v, 0) }
+            }
+        }
+        return totals
+    }
+    private func seconds(in start: Date, _ end: Date) -> TimeInterval {
+        dailyTotals.reduce(0) { sum, pair in
+            guard let date = Self.dayFormatter.date(from: pair.key), date >= start, date < end else { return sum }
+            return sum + pair.value
+        }
+    }
+    private var periodSeconds: TimeInterval { range == .all ? readingDuration.records.reduce(0) { $0 + $1.totalSeconds } : seconds(in: periodStart, periodEnd) }
+    private var chartPoints: [ReadingDurationTrendPoint] {
+        let days: Int
+        let start: Date
+        switch range {
+        case .day: days = 1; start = periodStart
+        case .week: days = 7; start = periodStart
+        case .month: days = calendar.range(of: .day, in: .month, for: periodStart)?.count ?? 30; start = periodStart
+        case .year:
+            return (0..<12).compactMap { m in
+                guard let s = calendar.date(byAdding: .month, value: m, to: periodStart),
+                      let e = calendar.date(byAdding: .month, value: 1, to: s) else { return nil }
+                return ReadingDurationTrendPoint(id: "m\(m)", date: s, seconds: seconds(in: s, e))
+            }
+        case .all:
+            let keys = dailyTotals.keys.sorted()
+            guard let first = keys.first, let firstDate = Self.dayFormatter.date(from: first) else { return [] }
+            let count = max(calendar.dateComponents([.day], from: firstDate, to: Date()).day ?? 0, 0) + 1
+            days = min(count, 90); start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: Date())) ?? firstDate
+        }
+        return (0..<days).compactMap { d in
+            guard let date = calendar.date(byAdding: .day, value: d, to: start) else { return nil }
+            let key = ReadingDurationService.dayKey(for: date)
+            return ReadingDurationTrendPoint(id: key, date: date, seconds: dailyTotals[key] ?? 0)
+        }
+    }
+    private var periodLabel: String {
+        if range == .all { return "全部" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "zh_CN")
+        switch range {
+        case .day: f.dateFormat = "yyyy年M月d日"
+        case .week: f.dateFormat = "M月d日"; return "\(f.string(from: periodStart)) 起一周"
+        case .month: f.dateFormat = "yyyy年M月"
+        case .year: f.dateFormat = "yyyy年"
+        case .all: break
+        }
+        return f.string(from: periodStart)
+    }
+    private var rankedRecords: [(record: ReadingDurationRecord, period: TimeInterval)] {
+        readingDuration.records.map { record in
+            let value: TimeInterval
+            if range == .all { value = record.totalSeconds }
+            else if record.dailySeconds.isEmpty {
+                value = (record.lastReadAt >= periodStart && record.lastReadAt < periodEnd) ? record.totalSeconds : 0
+            } else {
+                value = record.dailySeconds.reduce(0) { sum, pair in
+                    guard let date = Self.dayFormatter.date(from: pair.key), date >= periodStart, date < periodEnd else { return sum }
+                    return sum + pair.value
+                }
+            }
+            return (record, value)
+        }.filter { $0.period > 0 }.sorted { $0.period > $1.period }
+    }
 
     var body: some View {
         List {
+            Section {
+                Picker("范围", selection: $range) {
+                    ForEach(Range.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: range) { _ in offset = 0; selectedPointID = nil }
+                if range != .all {
+                    HStack {
+                        Button { offset -= 1; selectedPointID = nil } label: { Image(systemName: "chevron.left") }
+                        Spacer()
+                        Text(periodLabel).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Button { offset += 1; selectedPointID = nil } label: { Image(systemName: "chevron.right") }
+                            .disabled(offset >= 0)
+                    }
+                }
+            }
             Section("总览") {
-                LabeledContent("今日", value: readingDuration.todayDurationText)
+                LabeledContent("本期", value: ReadingDurationService.formattedDuration(periodSeconds))
                 LabeledContent("累计", value: readingDuration.totalDurationText)
-                LabeledContent("漫画", value: "\(readingDuration.records.count) 部")
+                LabeledContent("漫画", value: "\(rankedRecords.count) 部")
             }
-
-            Section("总趋势") {
-                ReadingDurationTrendChart(points: totalTrendPoints, accentColor: .accentColor)
-                    .frame(height: 180)
-                    .padding(.vertical, 8)
+            Section("趋势") {
+                if let selected = chartPoints.first(where: { $0.id == selectedPointID }) {
+                    Text("\(Self.dayFormatter.string(from: selected.date)) · \(selected.durationText)")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
+                }
+                ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID) { selectedPointID = $0 }
+                    .frame(height: 180).padding(.vertical, 8)
             }
-
-            if readingDuration.records.isEmpty {
-                ContentUnavailableView("暂无阅读时长", systemImage: "timer", description: Text("开始阅读后会记录到这里"))
+            Section("阅读分析") {
+                let activeDays = chartPoints.filter { $0.seconds > 0 }.count
+                LabeledContent("阅读天数", value: "\(activeDays) 天")
+                LabeledContent("日均", value: ReadingDurationService.formattedDuration(activeDays > 0 ? periodSeconds / Double(activeDays) : 0))
+                if let top = rankedRecords.first, periodSeconds > 0 {
+                    LabeledContent("读得最久", value: "\(Int(top.period / periodSeconds * 100))%")
+                }
+            }
+            if rankedRecords.isEmpty {
+                ContentUnavailableView("本期暂无阅读时长", systemImage: "timer")
                     .listRowBackground(Color.clear)
             } else {
-                Section {
-                    ForEach(readingDuration.records) { record in
+                Section("单书排行") {
+                    ForEach(rankedRecords, id: \.record.id) { entry in
                         NavigationLink {
-                            ReadingDurationDetailPage(record: record, service: service)
-                                .picaxHidesTabBar()
+                            ReadingDurationDetailPage(record: entry.record, service: service).picaxHidesTabBar()
                         } label: {
-                            ReadingDurationRow(record: record, todayKey: readingDuration.todayKey)
+                            ReadingDurationRow(record: entry.record, todayKey: readingDuration.todayKey, periodSeconds: entry.period, periodLabel: range == .all ? "累计" : "本期")
                         }
                         .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                readingDuration.remove(record)
-                            } label: {
-                                Label("删除", systemImage: "trash")
-                            }
+                            Button(role: .destructive) { readingDuration.remove(entry.record) } label: { Label("删除", systemImage: "trash") }
                         }
                     }
-                } footer: {
-                    Text("左滑可删除单部漫画的阅读时长。")
                 }
             }
         }
         .picaxInsetGroupedListStyle()
         .background(AppColor.groupedBackground)
-        .picaxSensitiveImageContent(!readingDuration.records.isEmpty)
         .navigationTitle("阅读时长")
         .toolbar {
             ToolbarItem(placement: .picaxTopBarTrailing) {
-                NavigationLink {
-                    ReadingDurationSettingsView()
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("阅读时长设置")
+                NavigationLink { ReadingDurationSettingsView() } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("阅读时长设置")
             }
         }
     }
 
-    private var totalTrendPoints: [ReadingDurationTrendPoint] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        var dailySeconds: [String: TimeInterval] = [:]
-
-        for record in readingDuration.records {
-            if record.dailySeconds.isEmpty {
-                let key = ReadingDurationService.dayKey(for: record.lastReadAt, calendar: calendar)
-                dailySeconds[key, default: 0] += max(record.totalSeconds, 0)
-            } else {
-                for (key, seconds) in record.dailySeconds {
-                    dailySeconds[key, default: 0] += max(seconds, 0)
-                }
-            }
-        }
-
-        return (0..<14).reversed().compactMap { offset in
-            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            let key = ReadingDurationService.dayKey(for: date, calendar: calendar)
-            return ReadingDurationTrendPoint(
-                id: key,
-                date: date,
-                seconds: max(dailySeconds[key] ?? 0, 0)
-            )
-        }
-    }
+    private static let dayFormatter: DateFormatter = {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+    }()
 }
 
 struct ReadingDurationDetailPage: View {
@@ -326,6 +415,8 @@ private struct ReadingDurationTrendPoint: Identifiable {
 private struct ReadingDurationTrendChart: View {
     let points: [ReadingDurationTrendPoint]
     let accentColor: Color
+    var selectedID: String? = nil
+    var onSelect: ((String) -> Void)? = nil
 
     private var maxSeconds: TimeInterval {
         max(points.map(\.seconds).max() ?? 0, 1)
@@ -352,12 +443,14 @@ private struct ReadingDurationTrendChart: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
+                    .contentShape(Rectangle())
+                    .onTapGesture { onSelect?(point.id) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(label(for: point.date)) \(point.durationText)")
                 }
             }
 
-            Text("近 14 天")
+            Text(points.count == 14 ? "近 14 天" : "")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -382,6 +475,8 @@ private struct ReadingDurationTrendChart: View {
 private struct ReadingDurationRow: View {
     let record: ReadingDurationRecord
     let todayKey: String
+    var periodSeconds: TimeInterval? = nil
+    var periodLabel: String = "今日"
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -400,7 +495,7 @@ private struct ReadingDurationRow: View {
                         .lineLimit(1)
                 }
 
-                Text("今日 \(record.durationText(for: todayKey)) · 累计 \(record.totalDurationText)")
+                Text("\(periodLabel) \(periodSeconds.map { ReadingDurationService.formattedDuration($0) } ?? record.durationText(for: todayKey)) · 累计 \(record.totalDurationText)")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(record.item.accentColor)
                     .lineLimit(1)
