@@ -201,7 +201,7 @@ private struct ComicCommentRow: View {
                 Spacer()
             }
 
-            Text(comment.content.zestSimplified)
+            ZestText(comment.content)
                 .font(.subheadline)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -223,7 +223,7 @@ private struct ComicCommentRow: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(reply.author)
                                 .font(.caption.weight(.semibold))
-                            Text(reply.content.zestSimplified)
+                            ZestText(reply.content)
                                 .font(.caption)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
