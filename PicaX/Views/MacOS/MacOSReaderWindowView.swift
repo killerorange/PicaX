@@ -100,7 +100,7 @@ struct MacOSDetailWindowView: View {
                 NavigationStack {
                     ComicDetailPage(item: payload.item, service: contentService)
                 }
-                .navigationTitle(payload.item.title)
+                .navigationTitle(payload.item.title.zestSimplified)
             } else {
                 ContentUnavailableView(
                     "详情窗口已过期",
