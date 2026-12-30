@@ -12,6 +12,8 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
     case history
     case readingDuration
     case followUpdates
+    case downloadedComics
+    case readingDurationList
     case blockingKeywords
     case storage
     case backup
@@ -45,13 +47,17 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
         case .reader:
             "阅读器"
         case .downloads:
-            "下载"
+            "下载设置"
         case .history:
             "历史记录"
         case .readingDuration:
-            "阅读时长"
+            "阅读时长设置"
         case .followUpdates:
             "追更"
+        case .downloadedComics:
+            "已下载漫画"
+        case .readingDurationList:
+            "阅读时长统计"
         case .blockingKeywords:
             "关键词屏蔽"
         case .storage:
@@ -101,6 +107,10 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
             "timer"
         case .followUpdates:
             "sparkles"
+        case .downloadedComics:
+            "arrow.down.circle.fill"
+        case .readingDurationList:
+            "chart.bar"
         case .blockingKeywords:
             "eye.slash"
         case .storage:
@@ -165,6 +175,10 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
             ["统计", "趋势", "单次", "低于", "清空", "记录"]
         case .followUpdates:
             ["更新", "新章节", "提醒"]
+        case .downloadedComics:
+            ["已下载", "离线", "本地漫画"]
+        case .readingDurationList:
+            ["统计", "时长", "排行"]
         case .blockingKeywords:
             ["屏蔽", "黑名单", "关键词", "标签", "JM"]
         case .storage:
