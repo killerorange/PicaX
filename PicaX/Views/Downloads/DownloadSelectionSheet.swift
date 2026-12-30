@@ -68,7 +68,7 @@ struct DownloadSelectionSheet: View {
                             .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
                     } header: {
-                        Text(detail.item.title)
+                        Text(detail.item.title.zestSimplified)
                     } footer: {
                         if let task = currentTask {
                             Text(task.statusText)
@@ -208,7 +208,7 @@ private struct DownloadChapterSelectionRow: View {
                 .foregroundStyle(selectionColor)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(chapter.title)
+                Text(chapter.title.zestSimplified)
                     .foregroundStyle(isUnavailable ? .secondary : .primary)
                     .lineLimit(2)
 
