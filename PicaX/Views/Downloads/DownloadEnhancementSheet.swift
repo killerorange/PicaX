@@ -19,7 +19,7 @@ struct DownloadEnhancementSheet: View {
                     Text("已选 \(batch.records.count) 部漫画，共 \(batch.pageCount) 页")
                     Picker("增强模型", selection: $model) {
                         ForEach(modelLibrary.installed, id: \.self) { option in
-                            Text(option.title).tag(option)
+                            Text(option.title.zestSimplified).tag(option)
                         }
                     }
                     .disabled(operation != nil)
@@ -30,7 +30,7 @@ struct DownloadEnhancementSheet: View {
 
                 if operation != nil {
                     Section {
-                        Text(progress.title).lineLimit(1)
+                        Text(progress.title.zestSimplified).lineLimit(1)
                         ProgressView(value: Double(progress.completed), total: Double(max(batch.pageCount, 1)))
                         Text("\(progress.completed) / \(batch.pageCount) 页")
                             .monospacedDigit()
