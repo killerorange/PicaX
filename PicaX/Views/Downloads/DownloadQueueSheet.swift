@@ -301,7 +301,7 @@ struct DownloadTaskRow: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(task.item.title)
+                    Text(task.item.title.zestSimplified)
                         .font(.headline)
                         .lineLimit(2)
 
