@@ -845,7 +845,7 @@ private struct DownloadAdvancedFilterSheet: View {
                     Picker("平台", selection: $selectedPlatform) {
                         Text("全部").tag(nil as ComicPlatform?)
                         ForEach(ComicPlatform.visiblePlatforms + [.local]) { platform in
-                            Text(platform.title)
+                            Text(platform.title.zestSimplified)
                                 .tag(platform as ComicPlatform?)
                         }
                     }
@@ -854,7 +854,7 @@ private struct DownloadAdvancedFilterSheet: View {
                 Section("状态") {
                     Picker("完成状态", selection: $completionFilter) {
                         ForEach(DownloadCompletionFilter.allCases) { option in
-                            Text(option.title)
+                            Text(option.title.zestSimplified)
                                 .tag(option)
                         }
                     }
@@ -864,14 +864,14 @@ private struct DownloadAdvancedFilterSheet: View {
                 Section("排序") {
                     Picker("排序方式", selection: $sortOption) {
                         ForEach(DownloadSortOption.allCases) { option in
-                            Text(option.title)
+                            Text(option.title.zestSimplified)
                                 .tag(option)
                         }
                     }
 
                     Picker("排序方向", selection: $sortDirection) {
                         ForEach(DownloadSortDirection.allCases) { option in
-                            Text(option.title)
+                            Text(option.title.zestSimplified)
                                 .tag(option)
                         }
                     }
@@ -918,7 +918,7 @@ private struct DownloadRecordRow: View {
             ComicCoverView(url: coverURL, accentColor: record.item.accentColor, width: 58, height: 78)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title)
+                Text(record.item.title.zestSimplified)
                     .font(.headline)
                     .lineLimit(2)
 
