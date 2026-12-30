@@ -32,7 +32,7 @@ struct ComicVersionsView: View {
                             HStack {
                                 ComicCoverView(url: item.coverURL, accentColor: item.accentColor, width: 42, height: 58)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.title.zestSimplified).lineLimit(2)
+                                    ZestText(item.title).lineLimit(2)
                                     Text([item.platformTitle, item.language ?? "语言未知", item.pageText ?? "页数未知"].joined(separator: " · "))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -97,7 +97,7 @@ private struct ComicVersionOverrideEditor: View {
     var body: some View {
         PicaxNavigationContainer {
             Form {
-                Text(item.title.zestSimplified)
+                ZestText(item.title)
                 Toggle("保持为独立条目", isOn: $separates)
                 if !separates {
                     Section {
