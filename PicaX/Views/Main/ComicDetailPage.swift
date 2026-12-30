@@ -94,13 +94,6 @@ struct ComicDetailPage: View {
                 .accessibilityLabel(isLocallyFavorited ? "已收藏 · 管理收藏夹" : "收藏")
                 .help(isLocallyFavorited ? "管理收藏夹" : "收藏")
 
-                Button {
-                    toggleReadLater()
-                } label: {
-                    readLaterToolbarContent
-                }
-                .accessibilityLabel(readLater.contains(readLaterItem) ? "移出稍后再读" : "稍后再读")
-                .help(readLater.contains(readLaterItem) ? "移出稍后再读" : "加入稍后再读")
 
                 moreActionsMenu
             }
@@ -659,7 +652,7 @@ private struct ComicDetailContent: View {
         case .description:
             if !detail.description.isEmpty {
                 Section("简介") {
-                    Text(detail.description)
+                    Text(detail.description.zestSimplified)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
