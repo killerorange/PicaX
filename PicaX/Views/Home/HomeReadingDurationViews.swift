@@ -146,7 +146,8 @@ struct ReadingDurationListPage: View {
     @State private var selectedPointID: String?
 
     enum Range: String, CaseIterable, Identifiable {
-        case day = "日", week = "周", month = "月", all = "全部"
+        case day = "日", week = "周", month = "月", year = "年", all = "全部"
+        static var allCases: [Range] { [.day, .week, .month, .all] }
         var id: String { rawValue }
     }
 
