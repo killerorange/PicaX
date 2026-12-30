@@ -45,6 +45,9 @@ struct HomePage: View {
     @State private var hasCheckedClipboardOnLaunch = false
     @State private var lastCheckedClipboardValue = ""
     @State private var isFollowUpdatesExpanded = false
+    @State private var shelfComics: [ComicListItem] = []
+    @State private var shelfPlatform: ComicPlatform?
+    @State private var isLoadingShelf = false
 
     var body: some View {
         Group {
@@ -113,20 +116,134 @@ struct HomePage: View {
         }
     }
 
+    private var shelfFilteredComics: [ComicListItem] {
+        guard let shelfPlatform else { return shelfComics }
+        return shelfComics.filter { $0.platform == shelfPlatform }
+    }
+
     private var homeList: some View {
-        PicaxGroupedList {
-            ForEach(homeSections) { section in
-                homeSection(section)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                shelfFilterBar
+                if isLoadingShelf && shelfComics.isEmpty {
+                    ProgressView("加载书架…")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 40)
+                } else if shelfFilteredComics.isEmpty {
+                    ContentUnavailableView("书架还是空的", systemImage: "books.vertical", description: Text("收藏的漫画会出现在这里"))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 30)
+                } else {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 18) {
+                        ForEach(shelfFilteredComics) { item in
+                            ComicDetailNavigationLink(item: item, service: contentService) {
+                                ShelfComicCell(item: item)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                shelfEntryCard
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
         .background(AppColor.groupedBackground)
         .picaxSensitiveImageContent(containsVisibleCoverContent)
         .refreshable {
+            await loadShelf()
             followUpdates.reload()
-            if followUpdates.isEnabled, !followUpdates.isChecking {
-                followUpdates.checkNow(force: false)
+        }
+        .task {
+            await loadShelf()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .picaxLocalFavoritesDidChange)) { _ in
+            Task { await loadShelf() }
+        }
+    }
+
+    private var shelfFilterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                shelfFilterChip(title: "全部", platform: nil)
+                ForEach(ComicPlatform.visiblePlatforms) { platform in
+                    shelfFilterChip(title: platform.title, platform: platform)
+                }
             }
         }
+    }
+
+    private func shelfFilterChip(title: String, platform: ComicPlatform?) -> some View {
+        Button {
+            shelfPlatform = platform
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(shelfPlatform == platform ? Color.accentColor : Color.secondary.opacity(0.12), in: Capsule())
+                .foregroundStyle(shelfPlatform == platform ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var shelfEntryCard: some View {
+        HStack(spacing: 0) {
+            shelfEntry(title: "追更", systemImage: "sparkles") {
+                FollowUpdatesPage(service: contentService)
+            }
+            shelfEntry(title: "下载", systemImage: "arrow.down.circle") {
+                DownloadListPage(service: contentService)
+            }
+            shelfEntry(title: "漫画源", systemImage: "square.grid.2x2") {
+                PlatformAccountsSettingsView()
+            }
+            shelfEntry(title: "阅读时长", systemImage: "timer") {
+                ReadingDurationListPage(service: contentService)
+            }
+        }
+        .padding(.vertical, 14)
+        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func shelfEntry<Destination: View>(title: String, systemImage: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink {
+            destination().picaxHidesTabBar()
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 44, height: 44)
+                    .background(Color.accentColor.opacity(0.12), in: Circle())
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(.primary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+    }
+
+    @MainActor
+    private func loadShelf() async {
+        isLoadingShelf = true
+        defer { isLoadingShelf = false }
+        var comics: [ComicListItem] = []
+        var seen = Set<String>()
+        for folder in contentService.localFolders {
+            for item in contentService.loadLocalFavorites(folder: folder) where seen.insert(item.readingHistoryID).inserted {
+                comics.append(item)
+            }
+        }
+        for account in visibleLoggedInAccounts where contentService.supportsPlatformFavorite(platform: account.platform) {
+            if let items = try? await contentService.loadFavorites(account: account) {
+                for item in items where seen.insert(item.readingHistoryID).inserted {
+                    comics.append(item)
+                }
+            }
+        }
+        shelfComics = comics
     }
 
     private var containsVisibleCoverContent: Bool {
@@ -448,5 +565,25 @@ private enum PlatformPasteboardReader {
         #else
         nil
         #endif
+    }
+}
+
+private struct ShelfComicCell: View {
+    let item: ComicListItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ComicCoverView(url: item.coverURL, accentColor: item.accentColor, width: 104, height: 138)
+                .frame(maxWidth: .infinity)
+            Text(item.title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .topLeading)
+            Text(item.platformTitle)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
     }
 }
