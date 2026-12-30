@@ -5,7 +5,7 @@ struct AppDisplaySettingsView: View {
     @AppStorage(AppAppearanceSettingsKey.usesSmoothComicDetailTransitions) private var usesSmoothComicDetailTransitions = true
     @AppStorage(AppAppearanceSettingsKey.usesAdaptiveWideLayout) private var usesAdaptiveWideLayout = true
     @AppStorage(AppAppearanceSettingsKey.allowsAdaptiveVerticalBars) private var allowsAdaptiveVerticalBars = true
-    @AppStorage("settings.simplifiedChinese") private var simplifiedChinese = true
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
 
     #if os(iOS)
     private var supportsSmoothComicDetailTransitions: Bool {
@@ -32,7 +32,7 @@ struct AppDisplaySettingsView: View {
             }
 
             Section {
-                Toggle("繁体转简体", isOn: $simplifiedChinese)
+                Toggle("繁体转简体", isOn: $simplifiedSettings.enabled)
             } header: {
                 Text("文字")
             } footer: {
