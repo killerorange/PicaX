@@ -877,12 +877,10 @@ enum BackupService {
     }
 
     fileprivate nonisolated static func downloadsRootURL() throws -> URL {
-        guard let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            throw ComicContentError.invalidResponse("无法访问应用支持目录。")
+        guard let baseURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            throw ComicContentError.invalidResponse("无法访问文稿目录。")
         }
-        return baseURL
-            .appendingPathComponent("PicaX", isDirectory: true)
-            .appendingPathComponent("Downloads", isDirectory: true)
+        return baseURL.appendingPathComponent("Downloads", isDirectory: true)
     }
 }
 
