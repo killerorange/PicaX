@@ -4,7 +4,7 @@ struct SettingsPage: View {
     // Hidden entries (code kept for possible restore): network/proxy,
     // keyword blocking, Watch connectivity.
     private static var hiddenRoutes: Set<SettingsRoute> {
-        var routes: Set<SettingsRoute> = [.network, .blockingKeywords]
+        var routes: Set<SettingsRoute> = [.network, .blockingKeywords, .home, .followUpdates]
         #if os(iOS)
         routes.insert(.watchConnectivity)
         #endif
