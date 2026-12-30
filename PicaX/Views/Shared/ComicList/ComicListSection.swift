@@ -221,15 +221,6 @@ struct ComicListSection: View {
                                 }
                             }
 
-                            Button {
-                                toggleReadLater(for: row.item)
-                            } label: {
-                                Label(
-                                    row.isReadLater ? "移出稍后" : "稍后再读",
-                                    systemImage: row.isReadLater ? "bookmark.slash" : "bookmark"
-                                )
-                            }
-                            .tint(.orange)
 
                             Button {
                                 AppHaptics.lightImpact()
