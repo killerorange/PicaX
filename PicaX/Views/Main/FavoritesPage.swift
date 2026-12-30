@@ -129,7 +129,7 @@ private struct FavoritePlatformFoldersPage: View {
                 }
             }
         }
-        .navigationTitle(account.platform.title.zestSimplified)
+        .zestNavigationTitle(account.platform.title)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
         .toolbar {
@@ -260,7 +260,7 @@ private struct FavoritesCollectionPage: View {
                 }
             }
         }
-        .navigationTitle(source.title.zestSimplified)
+        .zestNavigationTitle(source.title)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
         .searchable(text: $searchText, placement: .picaxNavigationSearch, prompt: "搜索当前收藏夹")
@@ -278,7 +278,7 @@ private struct FavoritesCollectionPage: View {
                 Menu {
                     Picker("排序", selection: $localSortOrder) {
                         ForEach(FavoriteLocalSortOrder.allCases) { order in
-                            Text(order.title.zestSimplified).tag(order)
+                            ZestText(order.title).tag(order)
                         }
                     }
                 } label: {
@@ -830,7 +830,7 @@ private struct FavoriteDownloadScopeRow: View {
                 .background(context.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(context.title.zestSimplified)
+                ZestText(context.title)
                     .font(.headline)
                     .lineLimit(1)
 
@@ -866,7 +866,7 @@ private struct FavoriteDownloadComicRow: View {
             ComicCoverView(url: item.coverURL, accentColor: item.accentColor, width: 46, height: 62)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(item.title.zestSimplified)
+                ZestText(item.title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
 
