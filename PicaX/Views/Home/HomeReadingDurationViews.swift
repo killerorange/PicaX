@@ -147,7 +147,7 @@ struct ReadingDurationListPage: View {
 
     enum Range: String, CaseIterable, Identifiable {
         case day = "日", week = "周", month = "月", year = "年", all = "全部"
-        static var allCases: [Range] { [.day, .week, .month, .all] }
+        static var allCases: [Range] { [.day, .week, .month, .year, .all] }
         var id: String { rawValue }
     }
 
@@ -270,7 +270,7 @@ struct ReadingDurationListPage: View {
                     Text("\(Self.dayFormatter.string(from: selected.date)) · \(selected.durationText)")
                         .font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
                 }
-                ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID, weekdayLabels: range == .week) { selectedPointID = $0 }
+                ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID, weekdayLabels: range == .week, monthLabels: range == .year) { selectedPointID = $0 }
                     .frame(height: 180).padding(.vertical, 8)
             }
             if rankedRecords.isEmpty {
@@ -410,6 +410,7 @@ private struct ReadingDurationTrendChart: View {
     let accentColor: Color
     var selectedID: String? = nil
     var weekdayLabels: Bool = false
+    var monthLabels: Bool = false
     var onSelect: ((String) -> Void)? = nil
 
     private var maxSeconds: TimeInterval {
@@ -456,6 +457,9 @@ private struct ReadingDurationTrendChart: View {
     }
 
     private func label(for date: Date) -> String {
+        if monthLabels {
+            return "\(Calendar.current.component(.month, from: date))月"
+        }
         if weekdayLabels {
             let names = ["周日","周一","周二","周三","周四","周五","周六"]
             return names[Calendar.current.component(.weekday, from: date) - 1]
