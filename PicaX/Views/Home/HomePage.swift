@@ -6,7 +6,6 @@ import AppKit
 #endif
 
 struct HomePage: View {
-    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @EnvironmentObject private var platformAccounts: PlatformAccountService
     @EnvironmentObject private var readingHistory: ReadingHistoryService
     @EnvironmentObject private var readLater: ReadLaterService
@@ -554,7 +553,7 @@ private struct HomeFollowUpdateRow: View {
         HStack(spacing: 12) {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 44, height: 60)
             VStack(alignment: .leading, spacing: 4) {
-                Text(record.item.title.zestSimplified)
+                ZestText(record.item.title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 HStack(spacing: 8) {
@@ -602,7 +601,7 @@ private struct ShelfComicCell: View {
         VStack(alignment: .leading, spacing: 4) {
             ComicCoverView(url: item.coverURL, accentColor: item.accentColor, width: 104, height: 138)
                 .frame(maxWidth: .infinity)
-            Text(item.title.zestSimplified)
+            ZestText(item.title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
