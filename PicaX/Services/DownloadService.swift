@@ -1574,24 +1574,45 @@ final class DownloadService: ObservableObject {
         try Self.downloadsRootURL(fileManager: fileManager)
     }
 
+    // Downloads live in Documents so they are visible in the Files app
+    // (UIFileSharingEnabled); no export step needed to back them up.
     private nonisolated static func downloadsRootURL(fileManager: FileManager = .default) throws -> URL {
-        guard let baseURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            throw ComicContentError.invalidResponse("无法访问应用支持目录。")
+        guard let baseURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            throw ComicContentError.invalidResponse("无法访问文稿目录。")
         }
-        let rootURL = baseURL
-            .appendingPathComponent("PicaX", isDirectory: true)
-            .appendingPathComponent("Downloads", isDirectory: true)
+        let rootURL = baseURL.appendingPathComponent("Downloads", isDirectory: true)
+        migrateLegacyDownloadsIfNeeded(to: rootURL, fileManager: fileManager)
         try fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
         return rootURL
     }
 
     private nonisolated static func downloadsRootURLIfAvailable(fileManager: FileManager = .default) -> URL? {
-        guard let baseURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+        guard let baseURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
             return nil
         }
-        return baseURL
+        return baseURL.appendingPathComponent("Downloads", isDirectory: true)
+    }
+
+    // One-time move from the old private Application Support location.
+    private nonisolated static func migrateLegacyDownloadsIfNeeded(to rootURL: URL, fileManager: FileManager) {
+        guard let supportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
+        let legacyURL = supportURL
             .appendingPathComponent("PicaX", isDirectory: true)
             .appendingPathComponent("Downloads", isDirectory: true)
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: legacyURL.path, isDirectory: &isDirectory), isDirectory.boolValue else { return }
+        if !fileManager.fileExists(atPath: rootURL.path) {
+            try? fileManager.moveItem(at: legacyURL, to: rootURL)
+            return
+        }
+        // Both exist: merge, keeping anything already in the new location.
+        guard let children = try? fileManager.contentsOfDirectory(at: legacyURL, includingPropertiesForKeys: nil) else { return }
+        for child in children {
+            let destination = rootURL.appendingPathComponent(child.lastPathComponent, isDirectory: true)
+            if !fileManager.fileExists(atPath: destination.path) {
+                try? fileManager.moveItem(at: child, to: destination)
+            }
+        }
     }
 
     private nonisolated static func removeDownloadDirectories(_ directoryURLs: [URL]) {
@@ -1717,9 +1738,19 @@ final class DownloadService: ObservableObject {
 
     private nonisolated static func makeArchiveExport(for record: DownloadRecord, fileNameTemplate: String) async throws -> DownloadArchiveExport {
         try await Task.detached(priority: .utility) {
-            let imageURLs = try exportImageURLs(for: record)
-            let entries = imageURLs.enumerated().map { pageIndex, fileURL in
-                StreamingZipEntry(sourceURL: fileURL, archivePath: archiveFileName(pageNumber: pageIndex + 1, sourceURL: fileURL))
+            // Keep chapter folders in the archive (001-Chapter/0001.jpg)
+            // instead of flattening every page into a bare number.
+            var entries: [StreamingZipEntry] = []
+            for chapter in record.chapters.sorted(by: { $0.index < $1.index }) {
+                let directory = try chapterDirectoryURL(item: record.item, chapter: chapter.chapter, index: chapter.index)
+                guard let pages = try? EnhancedPageStore.pages(in: directory) else { continue }
+                let chapterFolder = String(format: "%03d-%@", chapter.index + 1, safeFileName(chapter.chapter.title))
+                for (pageIndex, fileURL) in pages.enumerated() {
+                    entries.append(StreamingZipEntry(
+                        sourceURL: fileURL,
+                        archivePath: "\(chapterFolder)/\(archiveFileName(pageNumber: pageIndex + 1, sourceURL: fileURL))"
+                    ))
+                }
             }
             guard !entries.isEmpty else { throw DownloadArchiveExportError.noImages }
 
@@ -1827,7 +1858,7 @@ final class DownloadService: ObservableObject {
 
     private nonisolated static func archiveFileName(pageNumber: Int, sourceURL: URL) -> String {
         let ext = sourceURL.pathExtension.trimmingCharacters(in: .whitespacesAndNewlines)
-        return ext.isEmpty ? "\(pageNumber)" : "\(pageNumber).\(ext.lowercased())"
+        return ext.isEmpty ? String(format: "%04d", pageNumber) : String(format: "%04d.%@", pageNumber, ext.lowercased())
     }
 
     private nonisolated static func archiveFileName(for record: DownloadRecord, template: String) -> String {
