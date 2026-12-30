@@ -8,6 +8,7 @@ struct MainTabView: View {
 
     @EnvironmentObject private var followUpdates: FollowUpdatesService
     @AppStorage(AppAppearanceSettingsKey.allowsAdaptiveVerticalBars) private var allowsAdaptiveVerticalBars = true
+    @AppStorage("settings.simplifiedChinese") private var simplifiedChinese = true
     @State private var selectedTab: Selection
 
     init() {
@@ -26,14 +27,18 @@ struct MainTabView: View {
     var body: some View {
         #if os(macOS)
         MacOSRootView()
+            .id(simplifiedChinese)
         #elseif os(iOS)
         if #available(iOS 18.0, *) {
             searchIntegratedTabView
+                .id(simplifiedChinese)
         } else {
             legacyTabView
+                .id(simplifiedChinese)
         }
         #else
         legacyTabView
+            .id(simplifiedChinese)
         #endif
     }
 
