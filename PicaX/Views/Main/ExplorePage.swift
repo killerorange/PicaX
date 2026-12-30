@@ -2,6 +2,7 @@ import Combine
 import SwiftUI
 
 struct ExplorePage: View {
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @EnvironmentObject private var platformAccounts: PlatformAccountService
     @AppStorage(ExploreSettingsKey.defaultPlatform) private var defaultPlatformID = ComicPlatform.picacg.rawValue
     @AppStorage(ExploreSettingsKey.rememberSelectedPlatform) private var rememberSelectedPlatform = true
