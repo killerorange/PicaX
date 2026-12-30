@@ -10,6 +10,9 @@ extension View {
 }
 
 private struct AppLaunchExperienceModifier: ViewModifier {
+    // Zest：推荐弹窗与启动检查更新都指向原作者仓库，装上原版会覆盖本应用，因此关闭。
+    private static let showsUpstreamPrompts = false
+
     @Environment(\.openURL) private var openURL
     @EnvironmentObject private var releaseNotes: AppReleaseNotesStore
     @AppStorage(AppBehaviorSettingsKey.checksUpdatesOnLaunch) private var checksUpdatesOnLaunch = true
@@ -112,6 +115,8 @@ private struct AppLaunchExperienceModifier: ViewModifier {
     private func continueLaunchExperience() async {
         guard !didContinueLaunchExperience else { return }
         didContinueLaunchExperience = true
+
+        guard Self.showsUpstreamPrompts else { return }
 
         if AppRecommendationPrompt.recordLaunch() {
             showsRecommendationDialog = true
