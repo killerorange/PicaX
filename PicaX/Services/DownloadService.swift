@@ -1293,6 +1293,8 @@ final class DownloadService: ObservableObject {
         var nextPageIndex = 0
         var completedPageCount = 0
         var pendingDownloadedBytes: Int64 = 0
+        // 断点续传：进章节时扫描一次目录，记录已下载的页
+        let existingPages = existingChapterPages(in: directoryURL)
 
         try await withThrowingTaskGroup(of: DownloadedImagePageResult.self) { group in
             func enqueueNextPage() {
@@ -1307,6 +1309,7 @@ final class DownloadService: ObservableObject {
                         urlString: urlString,
                         pageIndex: pageIndex,
                         directoryURL: directoryURL,
+                        existingPages: existingPages,
                         taskID: taskID
                     )
                 }
@@ -1318,14 +1321,17 @@ final class DownloadService: ObservableObject {
 
             while let result = try await group.next() {
                 // Release network buffers before inference and queue only one page per book.
-                if let enhancementModel, !result.alreadyDownloaded {
+                // 续传跳过的页也要过一遍：上次可能只下了原图还没增强；已有增强副本时 processPage 直接返回。
+                if let enhancementModel {
                     _ = await ReaderImageEnhancer.shared.processPage(result.pageURL, model: enhancementModel)
                     try Task.checkCancellation()
                     try checkTaskCanContinue(taskID)
                 }
                 totalBytes += Int64(result.byteCount)
                 completedPageCount += 1
-                pendingDownloadedBytes += Int64(result.byteCount)
+                if !result.alreadyDownloaded {
+                    pendingDownloadedBytes += Int64(result.byteCount)
+                }
                 let now = Date()
                 let lastPublished = lastTaskProgressPublicationDates[taskID] ?? .distantPast
                 let shouldPublishProgress = completedPageCount == images.count
@@ -1359,23 +1365,34 @@ final class DownloadService: ObservableObject {
         )
     }
 
+    // 以“页号.”前缀为键（如 "0001."），只收大小大于 0 的文件。
+    private func existingChapterPages(in directoryURL: URL) -> [String: (url: URL, size: Int)] {
+        guard let names = try? fileManager.contentsOfDirectory(atPath: directoryURL.path) else { return [:] }
+        var pages: [String: (url: URL, size: Int)] = [:]
+        for name in names {
+            guard let dot = name.firstIndex(of: ".") else { continue }
+            let prefix = String(name[...dot])
+            let url = directoryURL.appendingPathComponent(name)
+            let size = (try? fileManager.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+            if size > 0, pages[prefix] == nil {
+                pages[prefix] = (url, size)
+            }
+        }
+        return pages
+    }
+
     private func downloadChapterImage(
         urlString: String,
         pageIndex: Int,
         directoryURL: URL,
+        existingPages: [String: (url: URL, size: Int)],
         taskID: String
     ) async throws -> DownloadedImagePageResult {
         try Task.checkCancellation()
         try checkTaskCanContinue(taskID)
         // 断点续传：已下载的页直接跳过
-        let pagePrefix = String(format: "%04d.", pageIndex + 1)
-        if let existing = try? fileManager.contentsOfDirectory(atPath: directoryURL.path),
-           let name = existing.first(where: { $0.hasPrefix(pagePrefix) }) {
-            let existingURL = directoryURL.appendingPathComponent(name)
-            let size = (try? fileManager.attributesOfItem(atPath: existingURL.path)[.size] as? Int) ?? 0
-            if size > 0 {
-                return DownloadedImagePageResult(pageURL: existingURL, byteCount: size, alreadyDownloaded: true)
-            }
+        if let existing = existingPages[String(format: "%04d.", pageIndex + 1)] {
+            return DownloadedImagePageResult(pageURL: existing.url, byteCount: existing.size, alreadyDownloaded: true)
         }
         let startedAt = Date()
         let downloadedData = try await loadImageDataWithRetry(urlString: urlString)
