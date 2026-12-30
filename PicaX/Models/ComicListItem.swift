@@ -10,7 +10,23 @@ extension String {
            !defaults.bool(forKey: "settings.simplifiedChinese") {
             return self
         }
+        // 含假名视为日文，整条原样返回，避免中日字形混杂
+        if containsJapaneseKana {
+            return self
+        }
         return applyingTransform(StringTransform(rawValue: "Hant-Hans"), reverse: false) ?? self
+    }
+
+    // 只认假名字母；中点“・”(U+30FB) 和长音“ー”(U+30FC) 在中文标题里也常用，不算。
+    private var containsJapaneseKana: Bool {
+        unicodeScalars.contains { scalar in
+            switch scalar.value {
+            case 0x3041...0x3096, 0x30A1...0x30FA, 0xFF66...0xFF6F, 0xFF71...0xFF9D:
+                true
+            default:
+                false
+            }
+        }
     }
 }
 
