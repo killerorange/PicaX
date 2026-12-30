@@ -100,8 +100,8 @@ struct MainTabView: View {
                 .picaxTabBarRoot()
                 .navigationTitle(tab.title)
                 .toolbar {
-                    if includesSearchButton {
-                        ToolbarItemGroup(placement: .picaxTopBarTrailing) {
+                    ToolbarItemGroup(placement: .picaxTopBarTrailing) {
+                        if includesSearchButton {
                             NavigationLink {
                                 ComicSearchPage()
                                     .picaxHidesTabBar()
