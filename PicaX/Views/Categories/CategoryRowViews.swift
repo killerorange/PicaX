@@ -9,13 +9,13 @@ struct CategoryListRow: View {
                 .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title.zestSimplified)
+                ZestText(item.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
 
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle.zestSimplified)
+                    ZestText(item.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
