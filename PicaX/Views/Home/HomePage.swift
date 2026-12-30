@@ -159,7 +159,7 @@ struct HomePage: View {
             await loadShelf()
         }
         .onReceive(NotificationCenter.default.publisher(for: .picaxLocalFavoritesDidChange)) { _ in
-            Task { await loadShelf() }
+            Task { await loadShelf(force: true) }
         }
     }
 
@@ -203,6 +203,13 @@ struct HomePage: View {
                 localComics.append(item)
             }
         }
+        // 本地收藏先上屏，不等平台网络，避免刷新取消时新收藏不显示
+        var immediate = localComics
+        var immediateSeen = seen
+        for item in shelfComics where immediateSeen.insert(item.readingHistoryID).inserted {
+            immediate.append(item)
+        }
+        shelfComics = immediate
         let accounts = visibleLoggedInAccounts.filter { contentService.supportsPlatformFavorite(platform: $0.platform) }
         var platformResults: [String: [ComicListItem]] = Self.cachedPlatformShelf()
         var failedPlatforms: [String] = []
@@ -220,7 +227,6 @@ struct HomePage: View {
                 }
             }
         }
-        if Task.isCancelled { return }
         let activeIDs = Set(accounts.map { $0.platform.rawValue })
         platformResults = platformResults.filter { activeIDs.contains($0.key) }
         var comics = localComics
