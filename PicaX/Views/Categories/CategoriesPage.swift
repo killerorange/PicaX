@@ -4,12 +4,13 @@ struct CategoriesPage: View {
     var embedded = false
     @Binding var boundPlatform: ComicPlatform
 
-    init(embedded: Bool = false, boundPlatform: Binding<ComicPlatform> = .constant(.picacg)) {
+    init(embedded: Bool = false, boundPlatform: Binding<ComicPlatform> = .constant(.picacg), viewModel: CategoriesViewModel? = nil) {
         self.embedded = embedded
         _boundPlatform = boundPlatform
+        _viewModel = ObservedObject(wrappedValue: viewModel ?? CategoriesViewModel(service: ComicContentService()))
     }
     @EnvironmentObject private var platformAccounts: PlatformAccountService
-    @StateObject private var viewModel = CategoriesViewModel(service: ComicContentService())
+    @ObservedObject private var viewModel: CategoriesViewModel
     @AppStorage(ExploreSettingsKey.categoriesLastSelectedPlatform) private var lastSelectedPlatformID = ComicPlatform.picacg.rawValue
     @State private var selectedPlatform: ComicPlatform = .picacg
     @State private var didInitializePlatform = false
