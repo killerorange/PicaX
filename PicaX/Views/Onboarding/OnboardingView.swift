@@ -149,12 +149,12 @@ private struct OnboardingPageView: View {
                         .padding(.top, 28)
                         .padding(.bottom, 44)
 
-                    Text(page.title)
+                    Text(page.title.zestSimplified)
                         .font(.largeTitle.bold())
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, 6)
 
-                    Text(page.subtitle)
+                    Text(page.subtitle.zestSimplified)
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .lineSpacing(3)
@@ -215,7 +215,7 @@ private struct OnboardingFeatureRow: View {
                 .frame(width: 34, height: 34)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(feature.title)
+                Text(feature.title.zestSimplified)
                     .font(.headline)
                 Text(feature.message)
                     .font(.subheadline)
