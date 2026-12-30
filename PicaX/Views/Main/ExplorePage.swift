@@ -8,13 +8,19 @@ struct ExplorePage: View {
     @State private var selectedPlatform: ComicPlatform = .picacg
     @State private var didInitializePlatform = false
     @State private var showsCategories = false
+    @StateObject private var categoriesViewModel = CategoriesViewModel(service: ComicContentService())
 
     var body: some View {
         Group {
             if showsCategories {
-                CategoriesPage(embedded: true, boundPlatform: $selectedPlatform)
+                CategoriesPage(embedded: true, boundPlatform: $selectedPlatform, viewModel: categoriesViewModel)
             } else {
                 exploreList
+            }
+        }
+        .picaxOnChange(of: selectedPlatform) { _, newValue in
+            if rememberSelectedPlatform {
+                lastSelectedPlatformID = newValue.rawValue
             }
         }
         .toolbar {
@@ -62,11 +68,6 @@ struct ExplorePage: View {
             guard !didInitializePlatform else { return }
             selectedPlatform = initialPlatform
             didInitializePlatform = true
-        }
-        .picaxOnChange(of: selectedPlatform) { _, newValue in
-            if rememberSelectedPlatform {
-                lastSelectedPlatformID = newValue.rawValue
-            }
         }
         .picaxOnChange(of: rememberSelectedPlatform) { _, newValue in
             if newValue {
