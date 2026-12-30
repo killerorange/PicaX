@@ -76,7 +76,7 @@ private struct ReadLaterCardItem: View {
         VStack(alignment: .leading, spacing: 4) {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 92, height: 124)
 
-            Text(record.item.title)
+            Text(record.item.title.zestSimplified)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
@@ -174,7 +174,7 @@ struct ReadLaterListPage: View {
             switch alert {
             case .clear(let selection):
                 Alert(
-                    title: Text(selection.title),
+                    title: Text(selection.title.zestSimplified),
                     message: Text(selection.message),
                     primaryButton: .destructive(Text(selection.confirmationTitle)) {
                         clear(selection)
@@ -183,7 +183,7 @@ struct ReadLaterListPage: View {
                 )
             case .downloadFeedback(let feedback):
                 Alert(
-                    title: Text(feedback.title),
+                    title: Text(feedback.title.zestSimplified),
                     message: Text(feedback.message),
                     dismissButton: .default(Text("好"))
                 )
@@ -288,13 +288,13 @@ private struct ReadLaterRow: View {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 64, height: 86)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title)
+                Text(record.item.title.zestSimplified)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle)
+                    Text(record.item.subtitle.zestSimplified)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
