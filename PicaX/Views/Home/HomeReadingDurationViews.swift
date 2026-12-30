@@ -270,7 +270,7 @@ struct ReadingDurationListPage: View {
                     Text("\(Self.dayFormatter.string(from: selected.date)) · \(selected.durationText)")
                         .font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
                 }
-                ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID) { selectedPointID = $0 }
+                ReadingDurationTrendChart(points: chartPoints, accentColor: .accentColor, selectedID: selectedPointID, weekdayLabels: range == .week) { selectedPointID = $0 }
                     .frame(height: 180).padding(.vertical, 8)
             }
             if rankedRecords.isEmpty {
@@ -409,6 +409,7 @@ private struct ReadingDurationTrendChart: View {
     let points: [ReadingDurationTrendPoint]
     let accentColor: Color
     var selectedID: String? = nil
+    var weekdayLabels: Bool = false
     var onSelect: ((String) -> Void)? = nil
 
     private var maxSeconds: TimeInterval {
@@ -455,7 +456,11 @@ private struct ReadingDurationTrendChart: View {
     }
 
     private func label(for date: Date) -> String {
-        Self.labelFormatter.string(from: date)
+        if weekdayLabels {
+            let names = ["周日","周一","周二","周三","周四","周五","周六"]
+            return names[Calendar.current.component(.weekday, from: date) - 1]
+        }
+        return Self.labelFormatter.string(from: date)
     }
 
     private static let labelFormatter: DateFormatter = {
