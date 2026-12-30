@@ -5,10 +5,11 @@ enum AppTab: String, CaseIterable, Identifiable {
     case favorites
     case explore
     case categories
+    case settings
 
     var id: String { rawValue }
 
-    static var allCases: [AppTab] { [.home, .explore, .categories] }
+    static var allCases: [AppTab] { [.home, .explore, .categories, .settings] }
 
     var title: String {
         switch self {
@@ -20,6 +21,8 @@ enum AppTab: String, CaseIterable, Identifiable {
             "发现"
         case .categories:
             "分类"
+        case .settings:
+            "设置"
         }
     }
 
@@ -33,6 +36,8 @@ enum AppTab: String, CaseIterable, Identifiable {
             "safari"
         case .categories:
             "square.grid.2x2"
+        case .settings:
+            "gearshape"
         }
     }
 
@@ -46,6 +51,8 @@ enum AppTab: String, CaseIterable, Identifiable {
             "safari.fill"
         case .categories:
             "square.grid.2x2.fill"
+        case .settings:
+            "gearshape.fill"
         }
     }
 }
