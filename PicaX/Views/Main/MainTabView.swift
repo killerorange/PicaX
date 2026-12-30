@@ -103,12 +103,6 @@ struct MainTabView: View {
                             }
                         }
 
-                        NavigationLink {
-                            SettingsPage()
-                                .picaxHidesTabBar()
-                        } label: {
-                            Label("设置", systemImage: "gearshape")
-                        }
                     }
                 }
         }
@@ -125,6 +119,8 @@ struct MainTabView: View {
             ExplorePage()
         case .categories:
             CategoriesPage()
+        case .settings:
+            SettingsPage(hidesTabBar: false)
         }
     }
 }
