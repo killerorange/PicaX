@@ -9,7 +9,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    static var allCases: [AppTab] { [.home, .explore, .categories, .settings] }
+    static var allCases: [AppTab] { [.home, .explore, .settings] }
 
     var title: String {
         switch self {
