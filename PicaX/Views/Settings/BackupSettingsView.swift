@@ -34,7 +34,7 @@ struct BackupSettingsView: View {
             }
 
             Section {
-                ForEach(BackupContentKind.allCases) { content in
+                ForEach(BackupContentKind.allCases.filter { $0 != .readLater && $0 != .blockingKeywords }) { content in
                     Toggle(content.title, isOn: backupContentBinding(for: content))
                 }
             } header: {
@@ -60,24 +60,10 @@ struct BackupSettingsView: View {
                 }
                 .disabled(isPreparingExport || isPreparingImport || isImporting || selectedBackupContent.isEmpty)
             } footer: {
-                Text(selectedBackupContent.isEmpty ? "至少选择一项内容后才能导出。" : "备份文件会保存为 .picax。")
+                Text(selectedBackupContent.isEmpty ? "至少选择一项内容后才能导出。" : "备份文件会保存为 .zest。")
             }
 
             Section {
-                Button {
-                    activeImportSource = .picaComic
-                    showsImporter = true
-                } label: {
-                    if isPreparingImport, activeImportSource == .picaComic {
-                        HStack {
-                            ProgressView()
-                            Text("正在读取 PicaComic 备份")
-                        }
-                    } else {
-                        Label("从 PicaComic 备份导入", systemImage: "tray.and.arrow.down")
-                    }
-                }
-                .disabled(isPreparingExport || isPreparingImport || isImporting)
 
                 Button {
                     activeImportSource = .picax
@@ -99,7 +85,7 @@ struct BackupSettingsView: View {
                 }
                 .disabled(isPreparingExport || isPreparingImport || isImporting)
             } footer: {
-                Text("导入时可以选择完全覆盖或合并本地数据。合并会保留本地已有设置，并合并历史、收藏、账号、屏蔽词和下载记录。")
+                Text("导入时可以选择完全覆盖或合并本地数据。合并会保留本地已有设置，并合并历史、收藏、账号和下载记录。")
             }
         }
         .picaxInsetGroupedListStyle()
@@ -108,7 +94,7 @@ struct BackupSettingsView: View {
         .fileExporter(
             isPresented: $showsExporter,
             document: exportDocument,
-            contentType: .picaxBackup,
+            contentType: .zestBackup,
             defaultFilename: exportFileName
         ) { result in
             if let exportTemporaryFileURL {
@@ -187,7 +173,7 @@ struct BackupSettingsView: View {
             }
             exportDocument = document
             exportTemporaryFileURL = document.temporaryFileURL
-            exportFileName = "PicaX-Backup-\(Self.fileNameFormatter.string(from: Date())).picax"
+            exportFileName = "Zest-Backup-\(Self.fileNameFormatter.string(from: Date())).zest"
             showsExporter = true
         } catch {
             operationResult = BackupOperationResult(title: "导出失败", message: error.localizedDescription)
@@ -385,7 +371,7 @@ private struct WebDAVSettingsView: View {
         Section {
             Toggle("App 激活时自动同步", isOn: $automaticSyncEnabled)
 
-            ForEach(BackupContentKind.allCases) { content in
+            ForEach(BackupContentKind.allCases.filter { $0 != .readLater && $0 != .blockingKeywords }) { content in
                 Toggle(content.title, isOn: syncContentBinding(for: content))
                 .disabled(isBusy)
             }
@@ -676,7 +662,7 @@ private enum BackupImportSource {
     var allowedContentTypes: [UTType] {
         switch self {
         case .picax:
-            [.picaxBackup]
+            [.zestBackup, .picaxBackup]
         case .picaComic:
             [.picaComicBackup]
         }
