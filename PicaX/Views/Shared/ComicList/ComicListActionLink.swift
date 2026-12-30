@@ -154,11 +154,6 @@ struct ComicListHoistedActionLink: View {
             Label("收藏", systemImage: "heart")
         }
 
-        Button {
-            onToggleReadLater(item)
-        } label: {
-            Label(isReadLater ? "移出稍后再读" : "稍后再读", systemImage: isReadLater ? "bookmark.slash" : "bookmark")
-        }
 
         if let onDeleteItem {
             Divider()
