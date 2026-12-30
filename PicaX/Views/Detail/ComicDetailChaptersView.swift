@@ -177,7 +177,7 @@ struct ComicChapterRow: View {
                 .foregroundStyle(isCurrentRead ? Color.accentColor : .secondary)
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 3) {
-                Text(chapter.title.zestSimplified)
+                ZestText(chapter.title)
                     .font(isCurrentRead ? .subheadline.weight(.semibold) : .subheadline)
                     .foregroundStyle(isRead && !isCurrentRead ? .secondary : .primary)
                 if let subtitle = chapter.subtitle, !subtitle.isEmpty {
