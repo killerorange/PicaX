@@ -25,12 +25,22 @@ struct ExplorePage: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Picker("内容", selection: $showsCategories) {
-                    Text("发现").tag(false)
-                    Text("分类").tag(true)
+                HStack(spacing: 2) {
+                    ForEach([false, true], id: \.self) { isCategories in
+                        Button {
+                            showsCategories = isCategories
+                        } label: {
+                            Text(isCategories ? "分类" : "发现")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(width: 72, height: 30)
+                                .background(showsCategories == isCategories ? Color.secondary.opacity(0.18) : Color.clear, in: Capsule())
+                                .foregroundStyle(Color.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 180)
+                .padding(3)
+                .background(.ultraThinMaterial, in: Capsule())
             }
         }
     }
