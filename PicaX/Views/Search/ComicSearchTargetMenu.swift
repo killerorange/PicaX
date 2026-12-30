@@ -54,7 +54,7 @@ struct ComicSearchTargetMenu: View, Equatable {
             }
         } label: {
             HStack(spacing: 8) {
-                Text(selectedTarget.title)
+                Text(selectedTarget.title.zestSimplified)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
