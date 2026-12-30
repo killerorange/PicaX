@@ -103,6 +103,19 @@ extension View {
     }
 
     @ViewBuilder
+    @ViewBuilder
+    func picaxLargeTitleCompact() -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            toolbarTitleDisplayMode(.inlineLarge)
+        } else {
+            navigationBarTitleDisplayMode(.large)
+        }
+        #else
+        self
+        #endif
+    }
+
     func picaxNavigationBarTitleDisplayModeInline() -> some View {
         #if os(iOS)
         navigationBarTitleDisplayMode(.inline)
