@@ -98,7 +98,8 @@ struct MainTabView: View {
         PicaxNavigationContainer {
             tabContent(for: tab)
                 .picaxTabBarRoot()
-                .navigationTitle(tab.title.zestSimplified)
+                .navigationTitle(tab.title)
+                .picaxNavigationBarTitleDisplayModeInline()
                 .toolbar {
                     ToolbarItemGroup(placement: .picaxTopBarTrailing) {
                         if includesSearchButton {
