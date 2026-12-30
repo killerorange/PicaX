@@ -143,7 +143,13 @@ struct ReadingHistoryListPage: View {
         .navigationTitle("历史记录")
         .searchable(text: $searchText, placement: .picaxNavigationSearch, prompt: "搜索历史记录")
         .toolbar {
-            ToolbarItem(placement: .picaxTopBarTrailing) {
+            ToolbarItemGroup(placement: .picaxTopBarTrailing) {
+                NavigationLink {
+                    HistorySettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("历史记录设置")
                 if !readingHistory.records.isEmpty {
                     Button(role: .destructive) {
                         showsClearConfirmation = true
