@@ -25,7 +25,7 @@ struct ComicListRow: View, Equatable {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.title.zestSimplified)
+                    ZestText(item.title)
                         .font(.headline)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -41,7 +41,7 @@ struct ComicListRow: View, Equatable {
                 }
 
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle.zestSimplified)
+                    ZestText(item.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -136,13 +136,13 @@ struct ComicListWaterfallCard: View, Equatable {
                 }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(item.title.zestSimplified)
+                ZestText(item.title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle.zestSimplified)
+                    ZestText(item.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
