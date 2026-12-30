@@ -6,6 +6,7 @@ import AppKit
 #endif
 
 struct HomePage: View {
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @EnvironmentObject private var platformAccounts: PlatformAccountService
     @EnvironmentObject private var readingHistory: ReadingHistoryService
     @EnvironmentObject private var readLater: ReadLaterService
