@@ -12,7 +12,7 @@ struct LegalDocumentView: View {
                 .frame(maxWidth: .infinity)
         }
         .background(AppColor.systemBackground.ignoresSafeArea())
-        .navigationTitle(document.title)
+        .navigationTitle(document.title.zestSimplified)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
     }
@@ -30,7 +30,7 @@ struct LegalDocumentContent: View {
 
             ForEach(Array(document.sections.enumerated()), id: \.element.id) { index, section in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(section.title)
+                    Text(section.title.zestSimplified)
                         .font(.title3.weight(.semibold))
 
                     Text(section.body)
@@ -52,7 +52,7 @@ struct LegalDocumentContent: View {
 
     private var documentHeader: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(document.title)
+            Text(document.title.zestSimplified)
                 .font(.largeTitle.bold())
 
             Text(document.introduction)
