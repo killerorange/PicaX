@@ -146,7 +146,7 @@ struct ReadingDurationListPage: View {
     @State private var selectedPointID: String?
 
     enum Range: String, CaseIterable, Identifiable {
-        case day = "日", week = "周", month = "月", year = "年", all = "全部"
+        case day = "日", week = "周", month = "月", all = "全部"
         var id: String { rawValue }
     }
 
@@ -459,7 +459,7 @@ private struct ReadingDurationTrendChart: View {
 
     private static let labelFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = "d"
         return formatter
     }()
 }
