@@ -76,7 +76,7 @@ private struct HistoryCardItem: View {
         VStack(alignment: .leading, spacing: 4) {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 92, height: 124)
 
-            Text(record.item.title.zestSimplified)
+            ZestText(record.item.title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
@@ -180,13 +180,13 @@ private struct ReadingHistoryRow: View {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 64, height: 86)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title.zestSimplified)
+                ZestText(record.item.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle.zestSimplified)
+                    ZestText(record.item.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
