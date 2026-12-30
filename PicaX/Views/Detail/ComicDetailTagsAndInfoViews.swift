@@ -217,6 +217,8 @@ private struct TagFlowLayout: Layout {
 }
 
 private struct FlowTagLinkButton: View {
+    // 标签文字经 zestSimplified 传给子视图，需在这里监听繁简开关
+    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     let tag: ComicTagReference
     let color: Color
     let expandsToFill: Bool
@@ -224,6 +226,7 @@ private struct FlowTagLinkButton: View {
     let onBlock: () -> Void
 
     var body: some View {
+        let _ = simplifiedSettings.enabled
         ComicTagContentLabel(
             tag.title.zestSimplified,
             color: color,
