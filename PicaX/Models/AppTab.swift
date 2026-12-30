@@ -8,10 +8,12 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    static var allCases: [AppTab] { [.home, .explore, .categories] }
+
     var title: String {
         switch self {
         case .home:
-            "主页"
+            "书架"
         case .favorites:
             "收藏"
         case .explore:
@@ -24,7 +26,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .home:
-            "house"
+            "books.vertical"
         case .favorites:
             "heart"
         case .explore:
@@ -37,7 +39,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var selectedSystemImage: String {
         switch self {
         case .home:
-            "house.fill"
+            "books.vertical.fill"
         case .favorites:
             "heart.fill"
         case .explore:
