@@ -16,17 +16,17 @@ struct SettingsRootContent: View {
         #if os(iOS)
         settingsSection(
             "网络与应用",
-            routes: [.appDisplay, .appBehavior, .watchConnectivity, .network, .about]
+            routes: [.appDisplay, .appBehavior, .watchConnectivity, .about]
         )
         #elseif os(macOS)
         settingsSection(
             "网络与应用",
-            routes: [.macOS, .appDisplay, .appBehavior, .network, .about]
+            routes: [.macOS, .appDisplay, .appBehavior, .about]
         )
         #else
         settingsSection(
             "网络与应用",
-            routes: [.appDisplay, .appBehavior, .network, .about]
+            routes: [.appDisplay, .appBehavior, .about]
         )
         #endif
     }
