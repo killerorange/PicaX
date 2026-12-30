@@ -1,5 +1,18 @@
 import Foundation
 import SwiftUI
+import Combine
+
+@MainActor
+final class ZestSimplifiedSettings: ObservableObject {
+    static let shared = ZestSimplifiedSettings()
+    @Published var enabled: Bool {
+        didSet { UserDefaults.standard.set(enabled, forKey: "settings.simplifiedChinese") }
+    }
+    private init() {
+        let defaults = UserDefaults.standard
+        enabled = defaults.object(forKey: "settings.simplifiedChinese") == nil || defaults.bool(forKey: "settings.simplifiedChinese")
+    }
+}
 
 
 extension String {
