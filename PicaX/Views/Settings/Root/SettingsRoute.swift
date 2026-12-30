@@ -57,7 +57,7 @@ enum SettingsRoute: String, CaseIterable, Hashable, Identifiable {
         case .downloadedComics:
             "已下载漫画"
         case .readingDurationList:
-            "阅读时长统计"
+            "阅读时长"
         case .blockingKeywords:
             "关键词屏蔽"
         case .storage:
