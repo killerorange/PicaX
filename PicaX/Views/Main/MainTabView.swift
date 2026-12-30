@@ -99,10 +99,9 @@ struct MainTabView: View {
             tabContent(for: tab)
                 .picaxTabBarRoot()
                 .navigationTitle(tab.title)
-                .picaxNavigationBarTitleDisplayModeInline()
                 .toolbar {
-                    ToolbarItemGroup(placement: .picaxTopBarTrailing) {
-                        if includesSearchButton {
+                    if includesSearchButton {
+                        ToolbarItemGroup(placement: .picaxTopBarTrailing) {
                             NavigationLink {
                                 ComicSearchPage()
                                     .picaxHidesTabBar()
@@ -110,7 +109,6 @@ struct MainTabView: View {
                                 Label("搜索", systemImage: "magnifyingglass")
                             }
                         }
-
                     }
                 }
         }
