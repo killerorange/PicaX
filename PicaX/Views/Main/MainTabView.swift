@@ -12,12 +12,14 @@ struct MainTabView: View {
 
     init() {
         let savedTabRaw = UserDefaults.standard.string(forKey: AppBehaviorSettingsKey.defaultLaunchTab) ?? ""
-        let initialTab = AppTab(rawValue: savedTabRaw) ?? .home
+        let savedTab = AppTab(rawValue: savedTabRaw) ?? .home
+        // 旧版本保存的“收藏 / 分类”已不在底栏，回到书架
+        let initialTab = AppTab.allCases.contains(savedTab) ? savedTab : .home
         _selectedTab = State(initialValue: .app(initialTab))
     }
 
     private var homeBadgeCount: Int {
-        followUpdates.isEnabled ? followUpdates.updatedCount : 0
+        0 // 追更入口已藏起，角标固定为 0
     }
 
     @ViewBuilder
