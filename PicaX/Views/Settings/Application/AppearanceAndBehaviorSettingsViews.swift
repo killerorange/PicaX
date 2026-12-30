@@ -5,6 +5,7 @@ struct AppDisplaySettingsView: View {
     @AppStorage(AppAppearanceSettingsKey.usesSmoothComicDetailTransitions) private var usesSmoothComicDetailTransitions = true
     @AppStorage(AppAppearanceSettingsKey.usesAdaptiveWideLayout) private var usesAdaptiveWideLayout = true
     @AppStorage(AppAppearanceSettingsKey.allowsAdaptiveVerticalBars) private var allowsAdaptiveVerticalBars = true
+    @AppStorage("settings.simplifiedChinese") private var simplifiedChinese = true
 
     #if os(iOS)
     private var supportsSmoothComicDetailTransitions: Bool {
@@ -28,6 +29,14 @@ struct AppDisplaySettingsView: View {
                 .pickerStyle(.segmented)
             } footer: {
                 Text("选择后会应用到整个应用。")
+            }
+
+            Section {
+                Toggle("繁体转简体", isOn: $simplifiedChinese)
+            } header: {
+                Text("文字")
+            } footer: {
+                Text("开启后，漫画标题、分类、章节等繁体文字会以简体显示，原始数据不变。")
             }
 
             #if os(iOS)
