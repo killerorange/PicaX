@@ -652,7 +652,7 @@ private struct ComicDetailContent: View {
         case .description:
             if !detail.description.isEmpty {
                 Section("简介") {
-                    Text(detail.description.zestSimplified)
+                    ZestText(detail.description)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
