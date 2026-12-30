@@ -1,6 +1,19 @@
 import Foundation
 import SwiftUI
 
+
+extension String {
+    /// 繁体转简体显示（设置 settings.simplifiedChinese，默认开）
+    var zestSimplified: String {
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: "settings.simplifiedChinese") != nil,
+           !defaults.bool(forKey: "settings.simplifiedChinese") {
+            return self
+        }
+        return applyingTransform(StringTransform(rawValue: "Hant-Hans"), reverse: false) ?? self
+    }
+}
+
 struct ComicListItem: Identifiable, Equatable, Codable, Sendable {
     let id: String
     let platform: ComicPlatform
@@ -490,7 +503,7 @@ enum ComicExploreEntry: Hashable, Identifiable {
         case .copyManga:
             [.latest, .popular(.allTime)]
         case .htManga:
-            [.latest, .popular(.today), .popular(.week), .popular(.month)]
+            [.latest, .popular(.today), .popular(.week), .popular(.month), .popular(.year)]
         case .jmComic:
             [.random, .latest, .popular(.today), .popular(.week), .popular(.month), .popular(.allTime)]
         case .local:
