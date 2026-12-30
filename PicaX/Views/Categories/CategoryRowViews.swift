@@ -9,13 +9,13 @@ struct CategoryListRow: View {
                 .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
+                Text(item.title.zestSimplified)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
 
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle)
+                    Text(item.subtitle.zestSimplified)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -32,7 +32,18 @@ private struct CategoryIconView: View {
     let item: ComicCategoryItem
 
     var body: some View {
-        CachedRemoteImageView(url: coverURL, accentColor: item.platform.accentColor, contentMode: .fill, maxPixelSize: 180)
+        Group {
+            if coverURL == nil {
+                ZStack {
+                    item.platform.accentColor.opacity(0.12)
+                    Text(String(item.title.prefix(1)))
+                        .font(.headline)
+                        .foregroundStyle(item.platform.accentColor)
+                }
+            } else {
+                CachedRemoteImageView(url: coverURL, accentColor: item.platform.accentColor, contentMode: .fill, maxPixelSize: 180)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
