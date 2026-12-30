@@ -218,7 +218,7 @@ private struct DownloadedComicLocalHeader: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle)
+                    Text(record.item.subtitle.zestSimplified)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
@@ -249,7 +249,7 @@ private struct DownloadedLocalChapterRow: View {
         HStack(spacing: 8) {
             Label {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(chapter.title)
+                    Text(chapter.title.zestSimplified)
                         .foregroundStyle(.primary)
                     Text(subtitle)
                         .font(.caption)
