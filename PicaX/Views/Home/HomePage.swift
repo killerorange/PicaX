@@ -143,7 +143,6 @@ struct HomePage: View {
                         }
                     }
                 }
-                shelfEntryCard
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -183,44 +182,6 @@ struct HomePage: View {
                 .padding(.vertical, 7)
                 .background(shelfPlatform == platform ? Color.accentColor : Color.secondary.opacity(0.12), in: Capsule())
                 .foregroundStyle(shelfPlatform == platform ? Color.white : Color.primary)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var shelfEntryCard: some View {
-        HStack(spacing: 0) {
-            shelfEntry(title: "追更", systemImage: "sparkles") {
-                FollowUpdatesPage(service: contentService)
-            }
-            shelfEntry(title: "下载", systemImage: "arrow.down.circle") {
-                DownloadListPage(service: contentService)
-            }
-            shelfEntry(title: "漫画源", systemImage: "square.grid.2x2") {
-                PlatformAccountsSettingsView()
-            }
-            shelfEntry(title: "阅读时长", systemImage: "timer") {
-                ReadingDurationListPage(service: contentService)
-            }
-        }
-        .padding(.vertical, 14)
-        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private func shelfEntry<Destination: View>(title: String, systemImage: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
-        NavigationLink {
-            destination().picaxHidesTabBar()
-        } label: {
-            VStack(spacing: 6) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 44, height: 44)
-                    .background(Color.accentColor.opacity(0.12), in: Circle())
-                Text(title)
-                    .font(.caption)
-                    .foregroundStyle(.primary)
-            }
-            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
     }
