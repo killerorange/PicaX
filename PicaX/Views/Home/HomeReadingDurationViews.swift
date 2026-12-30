@@ -110,13 +110,13 @@ private struct ReadingDurationCardItem: View {
                 .layoutPriority(1)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title.zestSimplified)
+                ZestText(record.item.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle.zestSimplified)
+                    ZestText(record.item.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -292,13 +292,13 @@ private struct ReadingDurationComicSummaryRow: View {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 58, height: 78)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title.zestSimplified)
+                ZestText(record.item.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle.zestSimplified)
+                    ZestText(record.item.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -388,13 +388,13 @@ private struct ReadingDurationRow: View {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 58, height: 78)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(record.item.title.zestSimplified)
+                ZestText(record.item.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
                 if !record.item.subtitle.isEmpty {
-                    Text(record.item.subtitle.zestSimplified)
+                    ZestText(record.item.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
