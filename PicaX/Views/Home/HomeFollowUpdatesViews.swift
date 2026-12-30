@@ -36,7 +36,7 @@ struct FollowUpdatesPage: View {
         Section {
             Picker("自动检查频率", selection: checkFrequencyBinding) {
                 ForEach(FollowUpdateCheckFrequency.allCases) { frequency in
-                    Text(frequency.title).tag(frequency)
+                    Text(frequency.title.zestSimplified).tag(frequency)
                 }
             }
 
@@ -132,7 +132,7 @@ struct FollowUpdatesPage: View {
         ComicDetailNavigationLink(item: record.item, service: service) {
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text(record.item.title)
+                    Text(record.item.title.zestSimplified)
                         .font(.headline)
                         .lineLimit(2)
                     Spacer()
