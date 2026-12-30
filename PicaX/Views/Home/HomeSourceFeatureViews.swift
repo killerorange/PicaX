@@ -50,11 +50,13 @@ struct HomeComicSourceFeaturePage: View {
     let platform: ComicPlatform
     let service: ComicContentService
     let showsAccountSection: Bool
+    var embedded = false
 
-    init(platform: ComicPlatform, service: ComicContentService, showsAccountSection: Bool = true) {
+    init(platform: ComicPlatform, service: ComicContentService, showsAccountSection: Bool = true, embedded: Bool = false) {
         self.platform = platform
         self.service = service
         self.showsAccountSection = showsAccountSection
+        self.embedded = embedded
     }
 
     @AppStorage(PlatformFeatureSettingsKey.frontendBaseURL(.picacg)) private var picacgFrontendURL = PlatformFeatureSettings.defaultFrontendBaseURL(for: .picacg)
@@ -69,7 +71,43 @@ struct HomeComicSourceFeaturePage: View {
     @State private var message: SourceFeatureMessage?
 
     var body: some View {
-        List {
+        if embedded {
+            sourceSections
+                .alert(item: $message) { message in
+                    Alert(
+                        title: Text(message.title.zestSimplified),
+                        message: Text(message.detail),
+                        dismissButton: .default(Text("好"))
+                    )
+                }
+                .onDisappear { normalizeFrontendURL() }
+        } else {
+            List {
+                sourceSections
+            }
+            .picaxInsetGroupedListStyle()
+            .background(AppColor.groupedBackground)
+            .navigationTitle(platform.title.zestSimplified)
+            .picaxHidesTabBar()
+            .alert(item: $message) { message in
+                Alert(
+                    title: Text(message.title.zestSimplified),
+                    message: Text(message.detail),
+                    dismissButton: .default(Text("好"))
+                )
+            }
+            .onDisappear {
+                normalizeFrontendURL()
+                if platform == .copyManga {
+                    copyMangaAPI = PlatformFeatureSettings.normalizedBaseURL(copyMangaAPI, fallback: CopyMangaClient.defaultAPI)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sourceSections: some View {
+        Group {
             if showsAccountSection && platform != .copyManga {
                 accountSection
             }
@@ -95,23 +133,6 @@ struct HomeComicSourceFeaturePage: View {
                 }
             case .htManga:
                 HtMangaSourceFeatureSection(service: service, showMessage: showMessage)
-            }
-        }
-        .picaxInsetGroupedListStyle()
-        .background(AppColor.groupedBackground)
-        .navigationTitle(platform.title.zestSimplified)
-        .picaxHidesTabBar()
-        .alert(item: $message) { message in
-            Alert(
-                title: Text(message.title.zestSimplified),
-                message: Text(message.detail),
-                dismissButton: .default(Text("好"))
-            )
-        }
-        .onDisappear {
-            normalizeFrontendURL()
-            if platform == .copyManga {
-                copyMangaAPI = PlatformFeatureSettings.normalizedBaseURL(copyMangaAPI, fallback: CopyMangaClient.defaultAPI)
             }
         }
     }
