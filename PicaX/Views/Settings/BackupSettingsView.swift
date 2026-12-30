@@ -173,7 +173,7 @@ struct BackupSettingsView: View {
             }
             exportDocument = document
             exportTemporaryFileURL = document.temporaryFileURL
-            exportFileName = "Zest-Backup-\(Self.fileNameFormatter.string(from: Date())).zest"
+            exportFileName = "Zest-Backup-\(Self.fileNameFormatter.string(from: Date()))"
             showsExporter = true
         } catch {
             operationResult = BackupOperationResult(title: "导出失败", message: error.localizedDescription)
