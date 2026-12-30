@@ -143,6 +143,16 @@ struct HomePage: View {
                                 ShelfComicCell(item: item)
                             }
                             .buttonStyle(.plain)
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    for folder in contentService.localFolders {
+                                        contentService.removeLocalFavorite(item: item, folder: folder)
+                                    }
+                                    shelfComics.removeAll { $0.readingHistoryID == item.readingHistoryID }
+                                } label: {
+                                    Label("取消收藏", systemImage: "heart.slash")
+                                }
+                            }
                         }
                     }
                 }
