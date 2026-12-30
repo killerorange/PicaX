@@ -8,7 +8,6 @@ struct MainTabView: View {
 
     @EnvironmentObject private var followUpdates: FollowUpdatesService
     @AppStorage(AppAppearanceSettingsKey.allowsAdaptiveVerticalBars) private var allowsAdaptiveVerticalBars = true
-    @ObservedObject private var simplifiedSettings = ZestSimplifiedSettings.shared
     @State private var selectedTab: Selection
 
     init() {
@@ -25,7 +24,6 @@ struct MainTabView: View {
 
     @ViewBuilder
     var body: some View {
-        let _ = simplifiedSettings.enabled
         #if os(macOS)
         MacOSRootView()
         #elseif os(iOS)
