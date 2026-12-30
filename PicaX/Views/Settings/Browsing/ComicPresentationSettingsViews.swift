@@ -68,27 +68,6 @@ struct ComicListSettingsView: View {
             }
 
             Section {
-                Toggle("按名称识别跨平台记录", isOn: $matchesComicTitles)
-
-                if matchesComicTitles {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("名称相似度阈值")
-                            Spacer()
-                            Text("\(comicTitleSimilarityThreshold)%")
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Slider(value: comicTitleSimilarityThresholdBinding, in: 50...100, step: 1)
-                    }
-                }
-            } header: {
-                Text("跨平台阅读记录")
-            } footer: {
-                Text("默认开启。标题达到阈值且语言相同时，会在开启“显示阅读进度”后标记“已在别的平台阅读”，并辅助“隐藏已读内容”和“隐藏稍后再读内容”判断；不会合并搜索结果，也不会跨平台复用章节或页码。无法识别语言时仍按标题匹配。")
-            }
-
-            Section {
                 Toggle("隐藏已读内容", isOn: $hidesReadComicsInLists)
 
                 if hidesReadComicsInLists {
@@ -104,11 +83,10 @@ struct ComicListSettingsView: View {
                     }
                 }
 
-                Toggle("隐藏稍后再读内容", isOn: $hidesReadLaterComicsInLists)
             } header: {
                 Text("列表隐藏")
             } footer: {
-                Text("已读隐藏阈值只对“隐藏已读内容”生效。开启后，普通漫画列表会隐藏符合条件的漫画；收藏夹、历史记录、已下载页面和稍后再读不受影响。")
+                Text("已读隐藏阈值只对“隐藏已读内容”生效。开启后，普通漫画列表会隐藏符合条件的漫画；收藏夹、历史记录和已下载页面不受影响。")
             }
         }
         .navigationTitle("漫画列表")
