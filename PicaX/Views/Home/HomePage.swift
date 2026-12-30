@@ -45,7 +45,7 @@ struct HomePage: View {
     @State private var hasCheckedClipboardOnLaunch = false
     @State private var lastCheckedClipboardValue = ""
     @State private var isFollowUpdatesExpanded = false
-    @State private var shelfComics: [ComicListItem] = []
+    @State private var shelfComics: [ComicListItem] = HomePage.cachedShelfComics()
     @State private var shelfPlatform: ComicPlatform?
     @State private var isLoadingShelf = false
 
@@ -205,6 +205,17 @@ struct HomePage: View {
             }
         }
         shelfComics = comics
+        if let data = try? JSONEncoder().encode(comics) {
+            UserDefaults.standard.set(data, forKey: "zest.shelfCache")
+        }
+    }
+
+    private static func cachedShelfComics() -> [ComicListItem] {
+        guard let data = UserDefaults.standard.data(forKey: "zest.shelfCache"),
+              let comics = try? JSONDecoder().decode([ComicListItem].self, from: data) else {
+            return []
+        }
+        return comics
     }
 
     private var containsVisibleCoverContent: Bool {
@@ -488,7 +499,7 @@ private struct HomeFollowUpdateRow: View {
         HStack(spacing: 12) {
             ComicCoverView(url: record.item.coverURL, accentColor: record.item.accentColor, width: 44, height: 60)
             VStack(alignment: .leading, spacing: 4) {
-                Text(record.item.title)
+                Text(record.item.title.zestSimplified)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 HStack(spacing: 8) {
@@ -536,7 +547,7 @@ private struct ShelfComicCell: View {
         VStack(alignment: .leading, spacing: 4) {
             ComicCoverView(url: item.coverURL, accentColor: item.accentColor, width: 104, height: 138)
                 .frame(maxWidth: .infinity)
-            Text(item.title)
+            Text(item.title.zestSimplified)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
