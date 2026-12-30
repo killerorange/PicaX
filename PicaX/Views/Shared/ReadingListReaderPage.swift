@@ -185,7 +185,7 @@ struct ReadingListReaderPage: View {
             }
         }
         .animation(.easeInOut(duration: 0.16), value: showsLoadingToast)
-        .navigationTitle(request.title.zestSimplified)
+        .zestNavigationTitle(request.title)
         .picaxNavigationBarTitleDisplayModeInline()
         .picaxHidesTabBar()
         .task(id: currentEntryID) {
@@ -456,7 +456,7 @@ struct ReadingListEntryRow: View {
             ComicCoverView(url: entry.coverURL ?? entry.item.coverURL, accentColor: entry.item.accentColor, width: 46, height: 62)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.item.title.zestSimplified)
+                ZestText(entry.item.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
