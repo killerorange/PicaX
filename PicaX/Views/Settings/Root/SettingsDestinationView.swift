@@ -23,7 +23,7 @@ struct SettingsDestinationView: View {
         case .downloads:
             DownloadSettingsView()
         case .history:
-            HistorySettingsView()
+            ReadingHistoryListPage(service: ComicContentService())
         case .readingDuration:
             ReadingDurationSettingsView()
         case .followUpdates:
