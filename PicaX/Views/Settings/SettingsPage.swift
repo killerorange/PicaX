@@ -1,6 +1,16 @@
 import SwiftUI
 
 struct SettingsPage: View {
+    // Hidden entries (code kept for possible restore): network/proxy,
+    // keyword blocking, Watch connectivity.
+    private static var hiddenRoutes: Set<SettingsRoute> {
+        var routes: Set<SettingsRoute> = [.network, .blockingKeywords]
+        #if os(iOS)
+        routes.insert(.watchConnectivity)
+        #endif
+        return routes
+    }
+
     @State private var searchText = ""
 
     private var normalizedSearchText: String {
@@ -8,11 +18,14 @@ struct SettingsPage: View {
     }
 
     private var matchingRoutes: [SettingsRoute] {
-        SettingsRoute.allCases.filter { $0.matches(normalizedSearchText) }
+        SettingsRoute.allCases.filter { !Self.hiddenRoutes.contains($0) && $0.matches(normalizedSearchText) }
     }
 
-    init(searchText: String = "") {
+    private let hidesTabBar: Bool
+
+    init(searchText: String = "", hidesTabBar: Bool = true) {
         _searchText = State(initialValue: searchText)
+        self.hidesTabBar = hidesTabBar
     }
 
     var body: some View {
@@ -38,7 +51,7 @@ struct SettingsPage: View {
             placement: .picaxNavigationSearch,
             prompt: "搜索设置"
         )
-        .picaxHidesTabBar()
+        .picaxHidesTabBar(hidesTabBar)
     }
 }
 
