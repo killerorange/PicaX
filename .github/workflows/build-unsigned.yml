@@ -140,10 +140,20 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" moye.PicaX
-          sleep 8
           mkdir -p build/ui-screenshots
-          xcrun simctl io "$UDID" screenshot build/ui-screenshots/01-launch.png
+          xcrun simctl io "$UDID" recordVideo --codec=h264 build/ui-screenshots/ui-test.mp4 &
+          REC_PID=$!
+          i=1
+          for TAB in home explore settings; do
+            xcrun simctl spawn "$UDID" defaults write moye.PicaX settings.appBehavior.defaultLaunchTab -string "$TAB"
+            xcrun simctl terminate "$UDID" moye.PicaX || true
+            xcrun simctl launch "$UDID" moye.PicaX
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "build/ui-screenshots/0${i}-${TAB}.png"
+            i=$((i+1))
+          done
+          kill -INT $REC_PID || true
+          wait $REC_PID || true
 
       - name: Upload UI screenshots
         if: always()
