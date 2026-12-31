@@ -48,7 +48,7 @@ struct SettingsPage: View {
         .navigationTitle("设置")
         .searchable(
             text: $searchText,
-            placement: .picaxNavigationSearch,
+            placement: .automatic,
             prompt: "搜索设置"
         )
         .picaxHidesTabBar(hidesTabBar)
