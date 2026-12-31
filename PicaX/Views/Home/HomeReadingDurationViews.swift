@@ -432,7 +432,7 @@ private struct ReadingDurationTrendChart: View {
                         }
                         .frame(height: 118)
 
-                        Text(points.count > 14 && (points.firstIndex(where: { $0.id == point.id }) ?? 0) % 7 != 0 ? "" : label(for: point.date))
+                        Text(points.count > 14 ? "" : label(for: point.date))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
