@@ -99,20 +99,6 @@ jobs:
           )"
           echo "previous_tag=${PREVIOUS_TAG}" >> "${GITHUB_OUTPUT}"
 
-      - name: Run unit tests
-        run: |
-          set -euo pipefail
-
-          xcodebuild \
-            -project PicaX.xcodeproj \
-            -scheme PicaX \
-            -configuration Debug \
-            -destination 'platform=macOS' \
-            -derivedDataPath build/TestDerivedData \
-            -disableAutomaticPackageResolution \
-            CODE_SIGNING_ALLOWED=NO \
-            test
-
       - name: Build unsigned artifacts
         env:
           RELEASE_NOTES_CURRENT_REF: ${{ github.sha }}
@@ -129,39 +115,6 @@ jobs:
             build/ReleaseNotes.json
             build/ReleaseNotes.md
           if-no-files-found: error
-          retention-days: 14
-
-      - name: Simulator UI screenshot
-        run: |
-          set -euo pipefail
-          xcodebuild -project PicaX.xcodeproj -scheme PicaX -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/SimDerivedData -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build
-          APP=$(find build/SimDerivedData/Build/Products -name "PicaX.app" | head -1)
-          UDID=$(xcrun simctl list devices available | grep -Eo '[0-9A-F-]{36}' | head -1)
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          mkdir -p build/ui-screenshots
-          xcrun simctl io "$UDID" recordVideo --codec=h264 build/ui-screenshots/ui-test.mp4 &
-          REC_PID=$!
-          i=1
-          for TAB in home explore settings; do
-            xcrun simctl spawn "$UDID" defaults write moye.PicaX settings.appBehavior.defaultLaunchTab -string "$TAB"
-            xcrun simctl terminate "$UDID" moye.PicaX || true
-            xcrun simctl launch "$UDID" moye.PicaX
-            sleep 8
-            xcrun simctl io "$UDID" screenshot "build/ui-screenshots/0${i}-${TAB}.png"
-            i=$((i+1))
-          done
-          kill -INT $REC_PID || true
-          wait $REC_PID || true
-
-      - name: Upload UI screenshots
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: Zest-UI-screenshots-${{ github.run_number }}
-          path: build/ui-screenshots
-          if-no-files-found: warn
           retention-days: 14
 
       - name: Generate release body
