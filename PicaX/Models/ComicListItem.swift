@@ -48,6 +48,28 @@ extension View {
     }
 }
 
+nonisolated private final class ZestSimplifiedTextCache: @unchecked Sendable {
+    static let shared = ZestSimplifiedTextCache()
+
+    private let cache: NSCache<NSString, NSString> = {
+        let cache = NSCache<NSString, NSString>()
+        cache.countLimit = 1_024
+        cache.totalCostLimit = 2 * 1_024 * 1_024
+        return cache
+    }()
+
+    func value(for text: String) -> String? {
+        guard let value = cache.object(forKey: text as NSString) else { return nil }
+        return value as String
+    }
+
+    func store(_ value: String, for text: String) {
+        let cost = (text.utf16.count + value.utf16.count) * 2
+        guard cost <= 64 * 1_024 else { return }
+        cache.setObject(value as NSString, forKey: text as NSString, cost: cost)
+    }
+}
+
 extension String {
     /// 繁体转简体显示（设置 settings.simplifiedChinese，默认开）
     var zestSimplified: String {
@@ -56,11 +78,15 @@ extension String {
            !defaults.bool(forKey: "settings.simplifiedChinese") {
             return self
         }
-        // 含假名视为日文，整条原样返回，避免中日字形混杂
-        if containsJapaneseKana {
-            return self
+        if let cached = ZestSimplifiedTextCache.shared.value(for: self) {
+            return cached
         }
-        return applyingTransform(StringTransform(rawValue: "Hant-Hans"), reverse: false) ?? self
+        // 含假名视为日文，整条原样返回，避免中日字形混杂
+        let result = containsJapaneseKana
+            ? self
+            : applyingTransform(StringTransform(rawValue: "Hant-Hans"), reverse: false) ?? self
+        ZestSimplifiedTextCache.shared.store(result, for: self)
+        return result
     }
 
     // 只认假名字母；中点“・”(U+30FB) 和长音“ー”(U+30FC) 在中文标题里也常用，不算。

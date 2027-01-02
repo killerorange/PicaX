@@ -184,17 +184,31 @@ enum ImageCacheService {
     }
 
     nonisolated static func storeDecodedImageData(_ data: Data, for url: URL) {
+        storeImageData(data, for: url, replacesExisting: true)
+    }
+
+    private nonisolated static func storeImageData(_ data: Data, for url: URL, replacesExisting: Bool) {
         guard url.picaxLocalFileURL == nil,
               url.picaxSupportsURLCache,
               isDecodableImageData(data) else {
             return
         }
         let fileURL = cacheFileURL(for: url)
-        withDiskCacheLock {
+        let didStore = withDiskCacheLock {
+            if !replacesExisting, FileManager.default.fileExists(atPath: fileURL.path) {
+                return false
+            }
             prepareDiskCacheDirectoryLocked()
-            try? data.write(to: fileURL, options: [.atomic])
+            do {
+                try data.write(to: fileURL, options: [.atomic])
+                return true
+            } catch {
+                return false
+            }
         }
-        scheduleStoreTrim()
+        if didStore {
+            scheduleStoreTrim()
+        }
     }
 
     nonisolated static func removeCachedImageData(for url: URL) {
@@ -248,14 +262,12 @@ enum ImageCacheService {
     }
 
     private nonisolated static func scheduleStoreImageData(_ data: Data, for url: URL) {
-        let fileURL = cacheFileURL(for: url)
         guard url.picaxLocalFileURL == nil,
-              url.picaxSupportsURLCache,
-              !FileManager.default.fileExists(atPath: fileURL.path) else {
+              url.picaxSupportsURLCache else {
             return
         }
         Task.detached(priority: .utility) {
-            storeDecodedImageData(data, for: url)
+            storeImageData(data, for: url, replacesExisting: false)
         }
     }
 
