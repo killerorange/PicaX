@@ -1,0 +1,40 @@
+workflows:
+  unsigned-ios:
+    name: Build unsigned iPhone IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: 26.3
+      vars:
+        IOS_ONLY: "1"
+    scripts:
+      - name: Check toolchain
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK $SDK_VERSION"
+          major="${SDK_VERSION%%.*}"
+          if [ "$major" -lt 26 ]; then echo "iOS 26 SDK or newer required"; exit 1; fi
+      - name: Build unsigned IPA
+        script: |
+          set -euo pipefail
+          bash build_all_unsigned.sh
+          ls -la build/PicaX-unsigned.ipa
+      - name: Verify IPA identity
+        script: |
+          set -euo pipefail
+          rm -rf /tmp/zest-verify && mkdir -p /tmp/zest-verify
+          unzip -q build/PicaX-unsigned.ipa -d /tmp/zest-verify
+          PLIST=$(find /tmp/zest-verify/Payload -maxdepth 2 -name Info.plist | head -1)
+          python3 - "$PLIST" <<'PYEOF'
+          import plistlib,sys
+          d=plistlib.load(open(sys.argv[1],'rb'))
+          assert d.get('CFBundleIdentifier')=='moye.PicaX', d.get('CFBundleIdentifier')
+          print('OK Bundle ID', d.get('CFBundleIdentifier'))
+          print('OK Version', d.get('CFBundleShortVersionString'))
+          PYEOF
+    artifacts:
+      - build/PicaX-unsigned.ipa
+      - build/ReleaseNotes.json
+      - build/ReleaseNotes.md
