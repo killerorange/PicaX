@@ -701,7 +701,7 @@ private extension String {
             with: replacement,
             suggestionTag: suggestionTag,
             translatedTitle: translatedTitle
-        ) + self[range.upperBound...]
+        ) + String(self[range.upperBound...])
     }
 
     private func replacingLastOperandFragment(with replacement: String, suggestionTag: String, translatedTitle: String) -> String {
